@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>YTS Magnet Assistant — Local Movie Page Demo</title>
+  <link rel="stylesheet" href="../../ytsma.css">
+  <style>
+    body {
+      margin: 0;
+      padding: 28px 20px;
+      background: #1d1d1d;
+      color: #ffffff;
+      font-family: "Arimo", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    .demo-toolbar {
+      max-width: 920px;
+      margin: 0 auto 18px auto;
+      padding: 10px 14px;
+      border-radius: 5px;
+      background: #272b30;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      flex-wrap: wrap;
+      font-size: 13px;
+    }
+    .demo-toolbar label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+    #movie-content {
+      max-width: 920px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 230px 1fr;
+      gap: 28px;
+      align-items: start;
+    }
+    #movie-poster .poster-box {
+      width: 100%;
+      aspect-ratio: 2 / 3;
+      border: 5px solid #ffffff;
+      border-radius: 4px;
+      background: linear-gradient(145deg, #16324f, #0d1b2a);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      color: #9ecbff;
+      font-size: 18px;
+      text-align: center;
+      padding: 16px;
+      box-sizing: border-box;
+    }
+    .button-green-download2-big {
+      display: block;
+      width: 100%;
+      margin-top: 10px;
+      padding: 9px 0;
+      background: #6ac045;
+      color: #fff;
+      font-weight: 700;
+      text-align: center;
+      text-decoration: none;
+      border-radius: 3px;
+    }
+    .modal-download {
+      display: none;
+    }
+    #movie-info h1 {
+      margin: 0 0 6px 0;
+      font-size: 32px;
+    }
+    #movie-info h2 {
+      margin: 0 0 4px 0;
+      font-size: 17px;
+      color: #d0d0d0;
+    }
+    #movie-info > p {
+      margin: 12px 0;
+      line-height: 2.2;
+    }
+    #movie-info > p a {
+      background: rgba(27, 27, 35, 0.45);
+      padding: 5px 11px;
+      border-radius: 3px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #fff;
+      text-decoration: none;
+      font-size: 13px;
+      margin-right: 4px;
+    }
+    .bottom-info {
+      margin-top: 14px;
+      color: #b8bec8;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="demo-toolbar">
+    <strong>Offline Demo Controls:</strong>
+    <label><input type="checkbox" id="toggleHideNative"> Hide Native Downloads</label>
+    <label><input type="checkbox" id="toggleTorrentBtn" checked> Show .torrent Button</label>
+    <label><input type="checkbox" id="toggleApi" checked> Enable API Enrichment</label>
+  </div>
+
+  <div id="movie-content">
+    <div id="movie-poster">
+      <div class="poster-box">Avatar:<br>The Way of Water<br>(2022)</div>
+      <a class="torrent-modal-download button-green-download2-big hidden-xs hidden-sm" href="javascript:void(0);">Download</a>
+    </div>
+
+    <div class="modal modal-download hidden-xs hidden-sm">
+      <div class="modal-torrent">
+        <div class="modal-quality"><span>3D</span></div>
+        <p class="quality-size">BluRay</p>
+        <p class="quality-size">3.67 GB</p>
+        <a class="download-torrent" href="https://yts.pw/torrent/download/347ECF8C4C01477014229AA4C6690DD0298AED3B">Download</a>
+        <a class="magnet-download" href="magnet:?xt=urn:btih:347ECF8C4C01477014229AA4C6690DD0298AED3B&amp;dn=Avatar%3A+The+Way+of+Water+%282022%29+%5B3D%5D+%5BYTS%5D&amp;tr=udp%3A%2F%2Ftracker.opentrackr.org%3A1337%2Fannounce&amp;dk=strip-me">Magnet</a>
+      </div>
+      <div class="modal-torrent">
+        <div class="modal-quality"><span>720p</span></div>
+        <p class="quality-size">BluRay</p>
+        <p class="quality-size">1.73 GB</p>
+        <a class="download-torrent" href="https://yts.pw/torrent/download/D9C07A0AA194CE1D24986157DC2B9FF1FE638D58">Download</a>
+        <a class="magnet-download" href="magnet:?xt=urn:btih:D9C07A0AA194CE1D24986157DC2B9FF1FE638D58&amp;dn=Avatar%3A+The+Way+of+Water+%282022%29+%5B720p%5D+%5BYTS%5D&amp;tr=udp%3A%2F%2Ftracker.opentrackr.org%3A1337%2Fannounce">Magnet</a>
+      </div>
+      <div class="modal-torrent">
+        <div class="modal-quality"><span>1080p</span></div>
+        <p class="quality-size">BluRay</p>
+        <p class="quality-size">3.55 GB</p>
+        <a class="download-torrent" href="https://yts.pw/torrent/download/FECC1D64E482445C20776A3D0ACC71C5D8D4FD36">Download</a>
+        <a class="magnet-download" href="magnet:?xt=urn:btih:FECC1D64E482445C20776A3D0ACC71C5D8D4FD36&amp;dn=Avatar%3A+The+Way+of+Water+%282022%29+%5B1080p%5D+%5BYTS%5D&amp;tr=udp%3A%2F%2Ftracker.opentrackr.org%3A1337%2Fannounce">Magnet</a>
+      </div>
+      <div class="modal-torrent">
+        <div class="modal-quality"><span>1080p</span></div>
+        <p class="quality-size">WEB</p>
+        <p class="quality-size">3.55 GB</p>
+        <a class="download-torrent" href="https://yts.pw/torrent/download/8BA89A34225442B00BE6F9AB626DB3B9A632822B">Download</a>
+        <a class="magnet-download" href="magnet:?xt=urn:btih:8BA89A34225442B00BE6F9AB626DB3B9A632822B&amp;dn=Avatar%3A+The+Way+of+Water+%282022%29+%5B1080p%5D+%5BWEB%5D+%5BYTS%5D&amp;tr=udp%3A%2F%2Ftracker.opentrackr.org%3A1337%2Fannounce">Magnet</a>
+      </div>
+      <div class="modal-torrent">
+        <div class="modal-quality"><span>1080p</span></div>
+        <p class="quality-size">WEB.x265.10bit</p>
+        <p class="quality-size">3.29 GB</p>
+        <a class="download-torrent" href="https://yts.pw/torrent/download/7DB5CB0A17621447D2330E7005268A4FCD3872CF">Download</a>
+        <a class="magnet-download" href="magnet:?xt=urn:btih:7DB5CB0A17621447D2330E7005268A4FCD3872CF&amp;dn=Avatar%3A+The+Way+of+Water+%282022%29+%5B1080p%5D+%5Bx265%5D+%5BYTS%5D&amp;tr=udp%3A%2F%2Ftracker.opentrackr.org%3A1337%2Fannounce">Magnet</a>
+      </div>
+      <div class="modal-torrent">
+        <div class="modal-quality"><span>2160p</span></div>
+        <p class="quality-size">WEB.x265.10bit</p>
+        <p class="quality-size">8.59 GB</p>
+        <a class="download-torrent" href="https://yts.pw/torrent/download/C9F2620B2183B14806F19B51924BC94B004EB1E4">Download</a>
+        <a class="magnet-download" href="magnet:?xt=urn:btih:C9F2620B2183B14806F19B51924BC94B004EB1E4&amp;dn=Avatar%3A+The+Way+of+Water+%282022%29+%5B2160p%5D+%5BYTS%5D&amp;tr=udp%3A%2F%2Ftracker.opentrackr.org%3A1337%2Fannounce">Magnet</a>
+      </div>
+    </div>
+
+    <div id="movie-info" data-movie-id="50203">
+      <div class="hidden-xs">
+        <h1>Avatar: The Way of Water</h1>
+        <h2>2022</h2>
+        <h2>Action / Adventure / Fantasy / Sci-Fi</h2>
+      </div>
+
+      <p class="hidden-xs hidden-sm">
+        <em class="pull-left">Available in: &nbsp;</em>
+        <a href="https://yts.pw/torrent/download/347ECF8C4C01477014229AA4C6690DD0298AED3B">3D.BluRay</a>
+        <a href="https://yts.pw/torrent/download/D9C07A0AA194CE1D24986157DC2B9FF1FE638D58">720p.BluRay</a>
+        <a href="https://yts.pw/torrent/download/FECC1D64E482445C20776A3D0ACC71C5D8D4FD36">1080p.BluRay</a>
+        <a href="https://yts.pw/torrent/download/C9F2620B2183B14806F19B51924BC94B004EB1E4">2160p.WEB.x265</a>
+        <br><br>
+        <a href="https://yifysubtitles.ch/movie-imdb/tt1630029" class="button">Download Subtitles</a>
+      </p>
+
+      <div class="bottom-info">
+        <div>IMDb: <strong>7.5/10</strong> · Rotten Tomatoes: <strong>76%</strong></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Local demo mocks for browser storage and YTS API v2 response.
+    const demoStore = {
+      hideNativeDownloads: false,
+      showTorrentButton: true,
+      enableApiEnrichment: true
+    };
+    window.chrome = {
+      storage: {
+        local: {
+          async get(keys) {
+            const out = {};
+            (Array.isArray(keys) ? keys : [keys]).forEach((k) => {
+              if (k in demoStore) out[k] = demoStore[k];
+            });
+            return out;
+          },
+          async set(vals) {
+            Object.assign(demoStore, vals);
+          }
+        }
+      }
+    };
+    window.fetch = async () => ({
+      ok: true,
+      async json() {
+        return {
+          status: "ok",
+          data: {
+            movie: {
+              id: 50203,
+              title: "Avatar: The Way of Water",
+              year: 2022,
+              runtime: 192,
+              mpa_rating: "PG-13",
+              torrents: [
+                { hash: "C9F2620B2183B14806F19B51924BC94B004EB1E4", quality: "2160p", type: "web", video_codec: "x265", bit_depth: "10", audio_channels: "5.1", seeds: 100, peers: 40, size: "8.59 GB", size_bytes: 9223442000, date_uploaded: "2023-06-12 16:00:00" },
+                { hash: "FECC1D64E482445C20776A3D0ACC71C5D8D4FD36", quality: "1080p", type: "bluray", video_codec: "x264", bit_depth: "8", audio_channels: "5.1", seeds: 100, peers: 14, size: "3.55 GB", size_bytes: 3811783475, date_uploaded: "2023-06-12 15:39:48" },
+                { hash: "7DB5CB0A17621447D2330E7005268A4FCD3872CF", quality: "1080p", type: "web", video_codec: "x265", bit_depth: "10", audio_channels: "5.1", seeds: 84, peers: 22, size: "3.29 GB", size_bytes: 3532609000, date_uploaded: "2023-05-01 12:00:00" },
+                { hash: "8BA89A34225442B00BE6F9AB626DB3B9A632822B", quality: "1080p", type: "web", video_codec: "x264", bit_depth: "8", audio_channels: "5.1", seeds: 42, peers: 19, size: "3.55 GB", size_bytes: 3811783475, date_uploaded: "2023-04-28 11:00:00" },
+                { hash: "D9C07A0AA194CE1D24986157DC2B9FF1FE638D58", quality: "720p", type: "bluray", video_codec: "x264", bit_depth: "8", audio_channels: "2.0", seeds: 92, peers: 10, size: "1.73 GB", size_bytes: 1857573356, date_uploaded: "2023-06-12 12:38:04" },
+                { hash: "347ECF8C4C01477014229AA4C6690DD0298AED3B", quality: "3D", type: "bluray", video_codec: "x264", bit_depth: "8", audio_channels: "5.1", seeds: 31, peers: 18, size: "3.67 GB", size_bytes: 3940632494, date_uploaded: "2023-11-16 15:50:52" }
+              ]
+            }
+          }
+        };
+      }
+    });
+  </script>
+  <script src="../../platform/browser-api.js"></script>
+  <script src="../../core/constants.js"></script>
+  <script src="../../core/settings.js"></script>
+  <script src="../../core/magnet.js"></script>
+  <script src="../../core/parser.js"></script>
+  <script src="../../core/api.js"></script>
+  <script src="../../ui/injector.js"></script>
+  <script>
+    function rerenderDemo() {
+      const existing = document.querySelector(".ytsma-panel");
+      if (existing) existing.remove();
+      document.querySelectorAll(".ytsma-hidden-native").forEach((n) => n.classList.remove("ytsma-hidden-native"));
+      demoStore.hideNativeDownloads = document.getElementById("toggleHideNative").checked;
+      demoStore.showTorrentButton = document.getElementById("toggleTorrentBtn").checked;
+      demoStore.enableApiEnrichment = document.getElementById("toggleApi").checked;
+      window.YTSMA.ui.injector.init();
+    }
+    ["toggleHideNative", "toggleTorrentBtn", "toggleApi"].forEach((id) => {
+      document.getElementById(id).addEventListener("change", rerenderDemo);
+    });
+    rerenderDemo();
+  </script>
+</body>
+</html>

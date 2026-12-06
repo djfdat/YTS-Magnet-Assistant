@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>YTS Magnet Assistant Settings</title>
+  <style>
+    :root {
+      --bg-page: #f4f6f4;
+      --bg-card: #ffffff;
+      --border-card: #dde3dd;
+      --text-main: #1f2421;
+      --text-muted: #5c6660;
+      --accent: #5da93c;
+      --accent-hover: #4d8f30;
+      --accent-soft: #eef8ea;
+      --secondary-bg: #363c38;
+      --secondary-hover: #48504b;
+      --input-bg: #ffffff;
+      --input-border: #c6cfc8;
+      --status-color: #46862a;
+      --divider: #e8ede8;
+      --toggle-off: #c2cbc4;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg-page: #121417;
+        --bg-card: #1b1e23;
+        --border-card: #2c313a;
+        --text-main: #f0f3f6;
+        --text-muted: #9da6b2;
+        --accent: #6ac045;
+        --accent-hover: #5da93c;
+        --accent-soft: #1b2d17;
+        --secondary-bg: #313640;
+        --secondary-hover: #404754;
+        --input-bg: #23272e;
+        --input-border: #3d4450;
+        --status-color: #8ee06b;
+        --divider: #282d36;
+        --toggle-off: #444b57;
+      }
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      padding: 24px 20px 36px 20px;
+      color: var(--text-main);
+      max-width: 660px;
+      margin: 0 auto;
+      background-color: var(--bg-page);
+    }
+
+    h1 {
+      font-size: 1.55em;
+      color: var(--accent);
+      border-bottom: 2px solid var(--accent);
+      padding-bottom: 10px;
+      margin-top: 0;
+      margin-bottom: 20px;
+    }
+
+    h2 {
+      font-size: 1.08em;
+      color: var(--text-main);
+      margin: 0;
+    }
+
+    .section {
+      background: var(--bg-card);
+      padding: 18px;
+      border: 1px solid var(--border-card);
+      border-radius: 7px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--divider);
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 9px 0;
+    }
+
+    .setting-row + .setting-row {
+      border-top: 1px solid var(--divider);
+    }
+
+    .setting-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.95em;
+      margin-bottom: 2px;
+      cursor: pointer;
+    }
+
+    .description {
+      font-size: 0.84em;
+      color: var(--text-muted);
+      line-height: 1.38;
+    }
+
+    select {
+      padding: 7px 10px;
+      border-radius: 4px;
+      border: 1px solid var(--input-border);
+      background-color: var(--input-bg);
+      color: var(--text-main);
+      font-size: 13.5px;
+      min-width: 210px;
+      max-width: 270px;
+    }
+
+    select:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Accessible toggle switch */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 42px;
+      height: 24px;
+      flex: 0 0 42px;
+      margin: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: var(--toggle-off);
+      border-radius: 24px;
+      transition: background-color 0.2s ease;
+    }
+
+    .slider::before {
+      content: "";
+      position: absolute;
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background-color: #ffffff;
+      border-radius: 50%;
+      transition: transform 0.2s ease;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
+    }
+
+    .switch input:checked + .slider {
+      background-color: var(--accent);
+    }
+
+    .switch input:checked + .slider::before {
+      transform: translateX(18px);
+    }
+
+    .switch input:focus-visible + .slider {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .switch input:disabled + .slider {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .sub-options {
+      margin-top: 6px;
+      padding-left: 14px;
+      border-left: 3px solid var(--divider);
+      transition: opacity 0.2s ease;
+    }
+
+    .sub-options.is-disabled {
+      opacity: 0.48;
+    }
+
+    .button-group {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    button {
+      padding: 8px 14px;
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      transition: background-color 0.2s ease, opacity 0.2s ease;
+    }
+
+    button:hover {
+      background: var(--accent-hover);
+    }
+
+    button:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    button.secondary {
+      background: var(--secondary-bg);
+    }
+
+    button.secondary:hover:not(:disabled) {
+      background: var(--secondary-hover);
+    }
+
+    .reset-btn {
+      background: none;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      padding: 4px 9px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .reset-btn:disabled {
+      opacity: 0.35;
+      border-color: var(--input-border);
+      color: var(--text-muted);
+    }
+
+    .reset-btn:not(:disabled):hover {
+      background: var(--accent-soft);
+    }
+
+    .status {
+      font-size: 0.9em;
+      color: var(--status-color);
+      font-weight: 600;
+      margin-left: 4px;
+    }
+  </style>
+</head>
+<body>
+  <h1>YTS Magnet Assistant Settings</h1>
+
+  <div class="section" id="domain-section">
+    <div class="section-header">
+      <h2>YTS Domain</h2>
+      <button type="button" class="reset-btn section-reset" data-section="domain">Reset</button>
+    </div>
+
+    <div class="setting-row">
+      <div class="setting-info">
+        <label for="preferredDomain">Preferred YTS Domain</label>
+        <div class="description">Official operational YTS mirror used by the Open YTS button.</div>
+      </div>
+      <select id="preferredDomain">
+        <option value="yts.pw">yts.pw (Default)</option>
+        <option value="yts.gg">yts.gg</option>
+        <option value="yts.bz">yts.bz</option>
+        <option value="yts.lt">yts.lt</option>
+        <option value="yts.am">yts.am</option>
+        <option value="yts.ag">yts.ag</option>
+      </select>
+    </div>
+
+    <div class="button-group">
+      <button type="button" id="openYts" class="secondary">Open YTS</button>
+    </div>
+  </div>
+
+  <div class="section" id="display-section">
+    <div class="section-header">
+      <h2>Page Layout &amp; Controls</h2>
+      <button type="button" class="reset-btn section-reset" data-section="display">Reset</button>
+    </div>
+
+    <div class="setting-row">
+      <div class="setting-info">
+        <label for="hideNativeDownloads">Hide Native YTS Download Links</label>
+        <div class="description">Hides YTS's original "Available in:" torrent links and poster Download modal button while preserving the Download Subtitles button.</div>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="hideNativeDownloads">
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <div class="setting-row">
+      <div class="setting-info">
+        <label for="showTorrentButton">Show .torrent File Download Button</label>
+        <div class="description">Includes a direct .torrent download button alongside Magnet, Copy, and Append on each quality row.</div>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="showTorrentButton">
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <div class="setting-row">
+      <div class="setting-info">
+        <label for="showFileSize">Show File Size</label>
+        <div class="description">Displays the file size (e.g., 8.59 GB) inline on each quality bar.</div>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="showFileSize">
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <div class="setting-row">
+      <div class="setting-info">
+        <label for="showCodecAudio">Show Codec, Bit Depth &amp; Audio Badges</label>
+        <div class="description">Displays x265/x264, 10-bit, audio channel (5.1/2.0), and REPACK badges when available.</div>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="showCodecAudio">
+        <span class="slider"></span>
+      </label>
+    </div>
+  </div>
+
+  <div class="section" id="api-section">
+    <div class="section-header">
+      <h2>YTS API Enrichment</h2>
+      <button type="button" class="reset-btn section-reset" data-section="api">Reset</button>
+    </div>
+
+    <div class="setting-row">
+      <div class="setting-info">
+        <label for="enableApiEnrichment">Enable YTS API Enrichment</label>
+        <div class="description">Fetches extra torrent and movie metadata from the YTS v2 API. Disable to stop all API requests and use page HTML only.</div>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="enableApiEnrichment">
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <div id="api-sub-options" class="sub-options">
+      <div class="setting-row">
+        <div class="setting-info">
+          <label for="apiSource">API Endpoint Strategy</label>
+          <div class="description">Choose whether to query the active YTS domain first with fallback to movies-api.accel.li, or pin a single host.</div>
+        </div>
+        <select id="apiSource">
+          <option value="auto">Auto (Current Domain → accel.li)</option>
+          <option value="origin">Current YTS Domain Only</option>
+          <option value="accel">Official API Host Only (accel.li)</option>
+        </select>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-info">
+          <label for="showSeedsPeers">Show Seeds &amp; Peers Health</label>
+          <div class="description">Displays color-coded seeder and peer counts (e.g., S:100+ P:40) on each quality row.</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="showSeedsPeers">
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-info">
+          <label for="showMovieMeta">Show Movie Runtime &amp; MPA Rating</label>
+          <div class="description">Shows runtime and MPA rating (e.g., 3h 12m · PG-13) in the Magnet Downloads header.</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="showMovieMeta">
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-info">
+          <label for="showUploadTooltip">Include API Details in Row Tooltips</label>
+          <div class="description">Adds upload date and seed/peer counts when hovering over a quality bar.</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="showUploadTooltip">
+          <span class="slider"></span>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <div class="button-group">
+    <button type="button" id="save">Save Changes</button>
+    <button type="button" id="resetAll" class="secondary">Reset All to Defaults</button>
+    <div id="saveStatus" class="status" aria-live="polite"></div>
+  </div>
+
+  <!-- Script order matches dependency chain: platform -> core -> UI controller -> bootstrap. -->
+  <script src="platform/browser-api.js"></script>
+  <script src="core/constants.js"></script>
+  <script src="core/settings.js"></script>
+  <script src="ui/options.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

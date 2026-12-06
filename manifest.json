@@ -1,0 +1,55 @@
+{
+  "manifest_version": 3,
+  "name": "YTS Magnet Assistant",
+  "description": "Surfaces sorted YTS magnet and torrent download controls on movie pages with one-click copy, append, and optional YTS API enrichment.",
+  "icons": {
+    "16": "./icons/extension_icon16.png",
+    "32": "./icons/extension_icon32.png",
+    "48": "./icons/extension_icon48.png",
+    "128": "./icons/extension_icon128.png"
+  },
+  "version": "1.0.0",
+  "permissions": [
+    "clipboardWrite",
+    "clipboardRead",
+    "storage"
+  ],
+  "host_permissions": [
+    "https://movies-api.accel.li/*"
+  ],
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://*.yts.pw/movies/*",
+        "*://*.yts.gg/movies/*",
+        "*://*.yts.bz/movies/*",
+        "*://*.yts.lt/movies/*",
+        "*://*.yts.am/movies/*",
+        "*://*.yts.ag/movies/*"
+      ],
+      "js": [
+        "platform/browser-api.js",
+        "core/constants.js",
+        "core/settings.js",
+        "core/magnet.js",
+        "core/parser.js",
+        "core/api.js",
+        "ui/injector.js",
+        "ytsma.js"
+      ],
+      "css": [
+        "ytsma.css"
+      ]
+    }
+  ],
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "{9c4e7a21-5b8d-4f32-a190-775a0b4c9001}",
+      "strict_min_version": "109.0"
+    }
+  }
+}

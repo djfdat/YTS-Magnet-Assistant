@@ -1,0 +1,391 @@
+/**
+ * YTS Magnet Assistant Styles
+ * Matches YTS's dark theme and iconic #6ac045 green download styling.
+ */
+
+:root {
+  --ytsma-panel-bg: rgba(23, 23, 28, 0.88);
+  --ytsma-panel-border: rgba(255, 255, 255, 0.14);
+  --ytsma-green: #6ac045;
+  --ytsma-green-hover: #5da93c;
+  --ytsma-green-active: #4c8d30;
+  --ytsma-green-badge: #519a34;
+  --ytsma-action-bg: #262930;
+  --ytsma-action-hover: #343842;
+  --ytsma-action-active: #1d1f25;
+  --ytsma-divider: rgba(255, 255, 255, 0.14);
+  --ytsma-text: #ffffff;
+  --ytsma-text-muted: #b8bec8;
+  --ytsma-chip-bg: rgba(0, 0, 0, 0.28);
+  --ytsma-x265-bg: rgba(20, 68, 22, 0.72);
+  --ytsma-x265-border: rgba(152, 235, 114, 0.45);
+  --ytsma-repack-bg: rgba(145, 92, 12, 0.78);
+  --ytsma-status-bg: #172712;
+  --ytsma-status-border: #6ac045;
+  --ytsma-status-error-bg: #3b1410;
+  --ytsma-status-error-border: #e05245;
+  --ytsma-3d-accent: #4aa8ff;
+}
+
+.ytsma-hidden-native {
+  display: none !important;
+}
+
+.ytsma-panel {
+  margin: 14px 0 16px 0;
+  padding: 10px 12px 12px 12px;
+  border-radius: 5px;
+  border: 1px solid var(--ytsma-panel-border);
+  background: var(--ytsma-panel-bg);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  box-sizing: border-box;
+  font-family: "Arimo", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  text-align: left;
+}
+
+.ytsma-panel *,
+.ytsma-panel *::before,
+.ytsma-panel *::after {
+  box-sizing: border-box;
+}
+
+/* Top header: title + optional API runtime/MPA rating + single shared status text */
+.ytsma-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 24px;
+  margin-bottom: 8px;
+}
+
+.ytsma-header-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.ytsma-heading {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--ytsma-text-muted);
+}
+
+.ytsma-movie-meta {
+  display: none;
+  font-size: 11px;
+  font-weight: 600;
+  color: #d6dce5;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 3px;
+  padding: 1px 6px;
+  line-height: 1.4;
+}
+
+.ytsma-movie-meta.ytsma-movie-meta-visible {
+  display: inline-block;
+}
+
+.ytsma-status-text {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 3px;
+  border: 1px solid var(--ytsma-status-border);
+  background-color: var(--ytsma-status-bg);
+  color: var(--ytsma-text);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(2px);
+  pointer-events: none;
+  transition: opacity 0.2s ease-in, transform 0.2s ease-in;
+}
+
+.ytsma-status-text.ytsma-status-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.ytsma-status-text.ytsma-fade-out {
+  transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+}
+
+.ytsma-status-text.ytsma-status-error {
+  background-color: var(--ytsma-status-error-bg);
+  border-color: var(--ytsma-status-error-border);
+}
+
+/* Rows stack cleanly from highest quality to lowest */
+.ytsma-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ytsma-row {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  min-height: 36px;
+  border-radius: 4px;
+  overflow: hidden;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+}
+
+.ytsma-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--ytsma-text) !important;
+  text-decoration: none !important;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.18s ease;
+}
+
+.ytsma-btn:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: -2px;
+}
+
+/* Primary Magnet Download segment */
+.ytsma-btn-magnet {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  justify-content: flex-start;
+  background-color: var(--ytsma-green);
+  padding: 5px 10px 5px 42px;
+}
+
+.ytsma-btn-magnet:hover {
+  background-color: var(--ytsma-green-hover);
+}
+
+.ytsma-btn-magnet:active {
+  background-color: var(--ytsma-green-active);
+}
+
+.ytsma-icon {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 34px;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--ytsma-green-badge);
+  color: var(--ytsma-text);
+  pointer-events: none;
+}
+
+.ytsma-icon::after {
+  content: "";
+  position: absolute;
+  right: -5px;
+  top: 50%;
+  width: 0;
+  height: 0;
+  margin-top: -5px;
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
+  border-left: 5px solid var(--ytsma-green-badge);
+}
+
+.ytsma-icon svg {
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.5));
+}
+
+.ytsma-row-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.ytsma-primary-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.ytsma-quality {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.2px;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.35);
+}
+
+.ytsma-source {
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.ytsma-chip {
+  display: inline-block;
+  padding: 1px 5px;
+  border-radius: 3px;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  background-color: var(--ytsma-chip-bg);
+  color: #ffffff;
+  white-space: nowrap;
+}
+
+.ytsma-chip-x265 {
+  background-color: var(--ytsma-x265-bg);
+  border: 1px solid var(--ytsma-x265-border);
+  color: #dcffd0;
+}
+
+.ytsma-chip-repack {
+  background-color: var(--ytsma-repack-bg);
+  color: #fff2cc;
+}
+
+.ytsma-meta-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+.ytsma-size {
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.95);
+  background: rgba(0, 0, 0, 0.2);
+  padding: 1px 6px;
+  border-radius: 3px;
+}
+
+.ytsma-health {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 3px;
+  background: rgba(15, 18, 22, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.ytsma-health-high {
+  color: #9bf57c;
+  border-color: rgba(155, 245, 124, 0.45);
+}
+
+.ytsma-health-med {
+  color: #ffd670;
+  border-color: rgba(255, 214, 112, 0.45);
+}
+
+.ytsma-health-low {
+  color: #ff9185;
+  border-color: rgba(255, 145, 133, 0.45);
+}
+
+/* Right-side action buttons (.torrent download, Copy, Append) */
+.ytsma-btn-action {
+  flex: 0 0 34px;
+  width: 34px;
+  background-color: var(--ytsma-action-bg);
+  border-left: 1px solid var(--ytsma-divider);
+}
+
+.ytsma-btn-action:hover {
+  background-color: var(--ytsma-action-hover);
+}
+
+.ytsma-btn-action:active {
+  background-color: var(--ytsma-action-active);
+}
+
+.ytsma-btn-action svg {
+  width: 15px;
+  height: 15px;
+  stroke: var(--ytsma-text);
+  pointer-events: none;
+}
+
+.ytsma-btn-torrent {
+  background-color: #2f3b2c;
+}
+
+.ytsma-btn-torrent:hover {
+  background-color: #3d5238;
+}
+
+/* Separated 3D sub-section */
+.ytsma-section-3d {
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px dashed rgba(255, 255, 255, 0.16);
+}
+
+.ytsma-sub-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.ytsma-sub-badge {
+  display: inline-block;
+  padding: 1px 5px;
+  border-radius: 3px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  color: #0b1a29;
+  background-color: var(--ytsma-3d-accent);
+}
+
+.ytsma-sub-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: #9ecbff;
+}
+
+.ytsma-list-3d .ytsma-btn-magnet {
+  background-color: #2f72a8;
+}
+
+.ytsma-list-3d .ytsma-btn-magnet:hover {
+  background-color: #286291;
+}
+
+.ytsma-list-3d .ytsma-btn-magnet:active {
+  background-color: #204f75;
+}
+
+.ytsma-list-3d .ytsma-icon {
+  background-color: #245a86;
+}
+
+.ytsma-list-3d .ytsma-icon::after {
+  border-left-color: #245a86;
+}
