@@ -104,8 +104,9 @@
 <body>
   <div class="demo-toolbar">
     <strong>Offline Demo Controls:</strong>
-    <label><input type="checkbox" id="toggleHideNative"> Hide Native Downloads</label>
-    <label><input type="checkbox" id="toggleTorrentBtn" checked> Show .torrent Button</label>
+    <label><input type="checkbox" id="toggleHideNative"> Hide Poster Download</label>
+    <label><input type="checkbox" id="toggleTorrentBtn" checked> Keep .torrent on Quality Buttons</label>
+    <label><input type="checkbox" id="toggleFileSize" checked> Show File Size</label>
     <label><input type="checkbox" id="toggleApi" checked> Enable API Enrichment</label>
   </div>
 
@@ -240,16 +241,19 @@
   <script src="../../core/api.js"></script>
   <script src="../../ui/injector.js"></script>
   <script>
+    const movieInfoEl = document.getElementById("movie-info");
+    const initialMovieInfoMarkup = movieInfoEl.innerHTML;
+
     function rerenderDemo() {
-      const existing = document.querySelector(".ytsma-panel");
-      if (existing) existing.remove();
+      movieInfoEl.innerHTML = initialMovieInfoMarkup;
       document.querySelectorAll(".ytsma-hidden-native").forEach((n) => n.classList.remove("ytsma-hidden-native"));
       demoStore.hideNativeDownloads = document.getElementById("toggleHideNative").checked;
       demoStore.showTorrentButton = document.getElementById("toggleTorrentBtn").checked;
+      demoStore.showFileSize = document.getElementById("toggleFileSize").checked;
       demoStore.enableApiEnrichment = document.getElementById("toggleApi").checked;
       window.YTSMA.ui.injector.init();
     }
-    ["toggleHideNative", "toggleTorrentBtn", "toggleApi"].forEach((id) => {
+    ["toggleHideNative", "toggleTorrentBtn", "toggleFileSize", "toggleApi"].forEach((id) => {
       document.getElementById(id).addEventListener("change", rerenderDemo);
     });
     rerenderDemo();

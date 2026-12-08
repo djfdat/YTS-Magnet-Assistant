@@ -1,6 +1,6 @@
 # YTS Magnet Assistant
 
-Surface sorted magnet and `.torrent` download controls directly on YTS movie detail pages, with one-click **Copy**, **Append to Clipboard**, **separated 3D releases**, and customizable **YTS API v2 enrichment**.
+Integrates compact connected **Magnet**, **Copy**, and **Append to Clipboard** icon button groups directly onto YTS's existing `"Available in:"` torrent download quality buttons, with highest-to-lowest quality sorting and optional **YTS API v2 enrichment**.
 
 Inspired by [1337x-Magnet-Assistant](https://github.com/djfdat/1337x-Magnet-Assistant) and [AudioBookBay-Magnet-Assistant](https://github.com/djfdat/AudioBookBay-Magnet-Assistant).
 
@@ -8,16 +8,15 @@ Inspired by [1337x-Magnet-Assistant](https://github.com/djfdat/1337x-Magnet-Assi
 
 ## Key Features
 
-- **Surfaced Multi-Quality Controls:** Brings every available torrent quality directly onto the main movie info panel (`#movie-info`) — no modal popup required.
-- **Highest-to-Lowest Quality Sorting:** Automatically orders standard releases from highest to lowest quality (`2160p` → `1080p` → `720p` → `480p`), preferring `BluRay` over `WEB`, `x265` over `x264`, higher bit depth (`10-bit`), higher audio channels (`5.1` over `2.0`), larger file size, and higher seed counts.
-- **Separated 3D Section:** Automatically separates `3D` torrents into their own clearly labeled **3D Releases** sub-section below standard 2D qualities.
-- **Per-Quality Actions & Single Shared Status Header:**
-  - **Magnet Download:** Direct `magnet:` link using live page trackers (cleanly stripping YTS's `dk=` tracking token) with official YTS fallback trackers.
-  - **`.torrent` File Download:** Optional direct `.torrent` download button on every quality row.
-  - **Copy & Append to Clipboard:** One-click copy or newline-delimited append with automatic duplicate detection, feeding a **single shared status indicator above** the list (`Copied 2160p WEB x265!`, `Appended 1080p BluRay!`, `Duplicate!`).
-- **Hide Native Download Links (Optional):** Settings toggle to hide YTS's original "Available in:" torrent links and poster Download button while preserving the **Download Subtitles** button.
+- **Integrated Compact Quality Button Groups:** Enhances YTS's existing `"Available in:"` quality pills in place — attaching a compact 24px icon group (`Magnet`, `Copy`, `Append`) directly onto each quality button with zero bulky panels or duplicated rows.
+- **Highest-to-Lowest Quality Sorting:** Automatically orders standard releases from highest to lowest quality (`2160p` → `1080p` → `720p` → `480p`), preferring `BluRay` over `WEB`, `x265` over `x264`, higher bit depth (`10-bit`), higher audio channels (`5.1` over `2.0`), larger file size, and higher seed counts, with `3D` releases cleanly separated and tinted blue.
+- **Connected Per-Quality Actions & Shared Status Toast:**
+  - **Native `.torrent` Download (or Direct Magnet):** Clicking the quality label preserves native `.torrent` download by default (or switches to direct `magnet:` links when disabled in settings).
+  - **Magnet Icon Button:** Direct `magnet:` link using live page trackers (cleanly stripping YTS's `dk=` tracking token) with official YTS fallback trackers.
+  - **Copy & Append Icon Buttons:** One-click copy or newline-delimited append with automatic duplicate detection, tactile button flash, and a single shared status indicator (`Copied 2160p WEB x265!`, `Appended 1080p BluRay!`, `Duplicate!`).
+- **Hide Poster Download Modal Button (Optional):** Settings toggle to hide YTS's green poster Download button while preserving the integrated quality buttons and **Download Subtitles** button.
 - **Customizable YTS API v2 Enrichment:**
-  - Optionally queries `/api/v2/movie_details.json` (with automatic fallback to YTS's official `https://movies-api.accel.li/api/v2/` host) to display color-coded **Seeds/Peers**, **video codec / 10-bit / audio channels / REPACK** badges, **movie runtime & MPA rating**, and **upload date tooltips**.
+  - Optionally queries `/api/v2/movie_details.json` (with automatic fallback to YTS's official `https://movies-api.accel.li/api/v2/` host) to display compact inline **seeder health**, **codec/REPACK tags**, subtle **movie runtime & MPA rating**, and detailed **hover tooltips** (audio channels, bit depth, upload date, seeds/peers).
   - Every metadata option can be individually toggled, or API enrichment can be **disabled altogether** for zero-network HTML-only operation.
 
 ---
@@ -57,6 +56,18 @@ node --test
 ```
 
 To inspect the multi-quality UI locally without visiting YTS, open `docs/screenshot-fixtures/movie-demo.html` in any browser.
+
+---
+
+## Packaging for Distribution
+
+Build store-ready Chromium (`.zip`) and Firefox (`.xpi`) archives plus SHA-256 checksums in `dist/`:
+
+```bash
+python3 scripts/package.py
+```
+
+This validates `manifest.json`, includes only runtime extension assets (excluding `tests/`, `docs/`, and development files), strips `browser_specific_settings` from the Chromium manifest to avoid unrecognized-key warnings, and preserves `browser_specific_settings.gecko` in the Firefox `.xpi` package.
 
 ---
 

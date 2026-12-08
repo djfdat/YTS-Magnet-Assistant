@@ -300,8 +300,8 @@
 
     <div class="setting-row">
       <div class="setting-info">
-        <label for="hideNativeDownloads">Hide Native YTS Download Links</label>
-        <div class="description">Hides YTS's original "Available in:" torrent links and poster Download modal button while preserving the Download Subtitles button.</div>
+        <label for="hideNativeDownloads">Hide Poster Download Modal Button</label>
+        <div class="description">Hides the green "Download" modal button under the movie poster while keeping the integrated "Available in:" quality buttons and Download Subtitles button.</div>
       </div>
       <label class="switch">
         <input type="checkbox" id="hideNativeDownloads">
@@ -311,8 +311,8 @@
 
     <div class="setting-row">
       <div class="setting-info">
-        <label for="showTorrentButton">Show .torrent File Download Button</label>
-        <div class="description">Includes a direct .torrent download button alongside Magnet, Copy, and Append on each quality row.</div>
+        <label for="showTorrentButton">Keep Quality Buttons as .torrent Downloads</label>
+        <div class="description">Keeps clicking each quality button as a direct .torrent download with Magnet, Copy, and Append icons connected to it. Disable to make the quality button open Magnet directly with Copy and Append attached.</div>
       </div>
       <label class="switch">
         <input type="checkbox" id="showTorrentButton">
@@ -323,7 +323,7 @@
     <div class="setting-row">
       <div class="setting-info">
         <label for="showFileSize">Show File Size</label>
-        <div class="description">Displays the file size (e.g., 8.59 GB) inline on each quality bar.</div>
+        <div class="description">Displays the compact file size (e.g., 8.59 GB) inline inside each quality button.</div>
       </div>
       <label class="switch">
         <input type="checkbox" id="showFileSize">
@@ -333,8 +333,8 @@
 
     <div class="setting-row">
       <div class="setting-info">
-        <label for="showCodecAudio">Show Codec, Bit Depth &amp; Audio Badges</label>
-        <div class="description">Displays x265/x264, 10-bit, audio channel (5.1/2.0), and REPACK badges when available.</div>
+        <label for="showCodecAudio">Show Compact Codec &amp; REPACK Tags</label>
+        <div class="description">Displays compact x265/AV1 and REPACK tags inline when not already in the button label; full specs appear on hover.</div>
       </div>
       <label class="switch">
         <input type="checkbox" id="showCodecAudio">
@@ -375,8 +375,8 @@
 
       <div class="setting-row">
         <div class="setting-info">
-          <label for="showSeedsPeers">Show Seeds &amp; Peers Health</label>
-          <div class="description">Displays color-coded seeder and peer counts (e.g., S:100+ P:40) on each quality row.</div>
+          <label for="showSeedsPeers">Show Seeds Health Indicator</label>
+          <div class="description">Displays a compact color-coded seeder count inline inside each quality button.</div>
         </div>
         <label class="switch">
           <input type="checkbox" id="showSeedsPeers">
@@ -387,7 +387,7 @@
       <div class="setting-row">
         <div class="setting-info">
           <label for="showMovieMeta">Show Movie Runtime &amp; MPA Rating</label>
-          <div class="description">Shows runtime and MPA rating (e.g., 3h 12m · PG-13) in the Magnet Downloads header.</div>
+          <div class="description">Shows runtime and MPA rating (e.g., 3h 12m · PG-13) subtly above the quality buttons.</div>
         </div>
         <label class="switch">
           <input type="checkbox" id="showMovieMeta">
@@ -397,8 +397,8 @@
 
       <div class="setting-row">
         <div class="setting-info">
-          <label for="showUploadTooltip">Include API Details in Row Tooltips</label>
-          <div class="description">Adds upload date and seed/peer counts when hovering over a quality bar.</div>
+          <label for="showUploadTooltip">Include API Details in Hover Tooltips</label>
+          <div class="description">Adds upload date and seed/peer counts when hovering over a quality or magnet button.</div>
         </div>
         <label class="switch">
           <input type="checkbox" id="showUploadTooltip">

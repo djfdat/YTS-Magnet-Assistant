@@ -67,11 +67,17 @@ class FakeElement {
     return Object.prototype.hasOwnProperty.call(this.attributes, name) ? this.attributes[name] : null;
   }
   appendChild(child) {
+    if (child.parentNode) {
+      child.remove();
+    }
     child.parentNode = this;
     this.children.push(child);
     return child;
   }
   insertBefore(newNode, refNode) {
+    if (newNode.parentNode) {
+      newNode.remove();
+    }
     const idx = this.children.indexOf(refNode);
     newNode.parentNode = this;
     if (idx === -1) {
@@ -106,14 +112,21 @@ class FakeElement {
     if (sel === "a[href*='/torrent/download/']") {
       return this.tagName === "A" && String(this.href || "").includes("/torrent/download/");
     }
-    if (sel === ".ytsma-panel") return this.classList.contains("ytsma-panel");
-    if (sel === ".ytsma-row") return this.classList.contains("ytsma-row");
-    if (sel === ".ytsma-section-3d") return this.classList.contains("ytsma-section-3d");
-    if (sel === ".ytsma-list-standard") return this.classList.contains("ytsma-list-standard");
-    if (sel === ".ytsma-list-3d") return this.classList.contains("ytsma-list-3d");
+    if (sel === ".ytsma-groups-host") return this.classList.contains("ytsma-groups-host");
+    if (sel === ".ytsma-group") return this.classList.contains("ytsma-group");
+    if (sel === ".ytsma-group-3d") return this.classList.contains("ytsma-group-3d");
+    if (sel === ".ytsma-3d-divider") return this.classList.contains("ytsma-3d-divider");
+    if (sel === ".ytsma-icon-group") return this.classList.contains("ytsma-icon-group");
+    if (sel === ".ytsma-icon-btn") return this.classList.contains("ytsma-icon-btn");
+    if (sel === ".ytsma-quality-link") return this.classList.contains("ytsma-quality-link");
+    if (sel === ".ytsma-quality-label") return this.classList.contains("ytsma-quality-label");
+    if (sel === ".ytsma-btn-magnet") return this.classList.contains("ytsma-btn-magnet");
+    if (sel === ".ytsma-btn-copy") return this.classList.contains("ytsma-btn-copy");
+    if (sel === ".ytsma-btn-append") return this.classList.contains("ytsma-btn-append");
+    if (sel === ".ytsma-inline-health") return this.classList.contains("ytsma-inline-health");
+    if (sel === ".ytsma-inline-size") return this.classList.contains("ytsma-inline-size");
+    if (sel === ".ytsma-meta-bar") return this.classList.contains("ytsma-meta-bar");
     if (sel === ".ytsma-status-text") return this.classList.contains("ytsma-status-text");
-    if (sel === ".ytsma-btn-torrent") return this.classList.contains("ytsma-btn-torrent");
-    if (sel === ".ytsma-health") return this.classList.contains("ytsma-health");
     if (sel === ".ytsma-movie-meta") return this.classList.contains("ytsma-movie-meta");
     if (sel === "p.hidden-xs.hidden-sm") {
       return this.tagName === "P" && this.classList.contains("hidden-xs") && this.classList.contains("hidden-sm");
@@ -161,7 +174,7 @@ function createHarness({ settingsOverrides = {}, pageData, apiResponse = null } 
     }
   };
 
-  // Build mock YTS movie DOM
+  // Build mock YTS movie DOM matching "Available in:" native buttons
   const movieInfo = new FakeElement("div");
   movieInfo.id = "movie-info";
   movieInfo.setAttribute("data-movie-id", String((pageData && pageData.movieId) || 50203));
@@ -174,14 +187,29 @@ function createHarness({ settingsOverrides = {}, pageData, apiResponse = null } 
   desktopP.className = "hidden-xs hidden-sm";
   const emNode = new FakeElement("em");
   emNode.textContent = "Available in:";
-  const nativeTorrentA = new FakeElement("a");
-  nativeTorrentA.href = "https://yts.pw/torrent/download/FECC1D64E482445C20776A3D0ACC71C5D8D4FD36";
+
+  const native3dA = new FakeElement("a");
+  native3dA.href = "https://yts.pw/torrent/download/347ECF8C4C01477014229AA4C6690DD0298AED3B";
+  native3dA.textContent = "3D.BluRay";
+
+  const native1080A = new FakeElement("a");
+  native1080A.href = "https://yts.pw/torrent/download/FECC1D64E482445C20776A3D0ACC71C5D8D4FD36";
+  native1080A.textContent = "1080p.BluRay";
+
+  const native2160A = new FakeElement("a");
+  native2160A.href = "https://yts.pw/torrent/download/C9F2620B2183B14806F19B51924BC94B004EB1E4";
+  native2160A.textContent = "2160p.WEB.x265";
+
   const brNode = new FakeElement("br");
   const subtitlesA = new FakeElement("a");
   subtitlesA.href = "https://yifysubtitles.ch/movie-imdb/tt1630029";
   subtitlesA.className = "button";
+  subtitlesA.textContent = "Download Subtitles";
+
   desktopP.appendChild(emNode);
-  desktopP.appendChild(nativeTorrentA);
+  desktopP.appendChild(native3dA);
+  desktopP.appendChild(native1080A);
+  desktopP.appendChild(native2160A);
   desktopP.appendChild(brNode);
   desktopP.appendChild(subtitlesA);
   movieInfo.appendChild(desktopP);
@@ -202,7 +230,7 @@ function createHarness({ settingsOverrides = {}, pageData, apiResponse = null } 
     },
     querySelector(selector) {
       if (selector === "#movie-info") return movieInfo;
-      if (selector === ".ytsma-panel") return movieInfo.querySelector(".ytsma-panel");
+      if (selector === ".ytsma-groups-host") return movieInfo.querySelector(".ytsma-groups-host");
       return null;
     },
     querySelectorAll(selector) {
@@ -274,10 +302,13 @@ function createHarness({ settingsOverrides = {}, pageData, apiResponse = null } 
 
   return {
     injector: context.window.YTSMA.ui.injector,
+    document: fakeDocument,
     movieInfo,
     desktopP,
     emNode,
-    nativeTorrentA,
+    native3dA,
+    native1080A,
+    native2160A,
     brNode,
     subtitlesA,
     posterDownloadBtn,
@@ -353,7 +384,7 @@ const SAMPLE_PAGE_DATA = {
   ]
 };
 
-test("init injects sorted qualities, separates 3D, hydrates API data, and is idempotent", async () => {
+test("init integrates icon groups directly into native quality buttons, sorts highest-to-lowest with 3D separated, hydrates API data, and is idempotent", async () => {
   const harness = createHarness({
     pageData: SAMPLE_PAGE_DATA,
     apiResponse: {
@@ -377,31 +408,46 @@ test("init injects sorted qualities, separates 3D, hydrates API data, and is ide
   assert.equal(first, true);
   assert.equal(harness.getApiCallCount(), 1);
 
-  const panel = harness.movieInfo.querySelector(".ytsma-panel");
-  assert.ok(panel);
+  // Groups host is mounted directly inside YTS's existing desktop "Available in:" paragraph
+  const host = harness.desktopP.querySelector(".ytsma-groups-host");
+  assert.ok(host);
 
-  // Single shared status text above
-  assert.equal(panel.querySelectorAll(".ytsma-status-text").length, 1);
+  // Single shared status text & movie meta populated from API
+  assert.equal(harness.movieInfo.querySelectorAll(".ytsma-status-text").length, 1);
+  assert.equal(harness.movieInfo.querySelector(".ytsma-movie-meta").textContent, "3h 12m · PG-13");
 
-  // Movie meta populated from API
-  const metaEl = panel.querySelector(".ytsma-movie-meta");
-  assert.equal(metaEl.textContent, "3h 12m · PG-13");
-
-  // Standard 2D list sorted highest -> lowest, 3D separated into its own section
-  const standardList = panel.querySelector(".ytsma-list-standard");
-  const list3d = panel.querySelector(".ytsma-list-3d");
+  // Sorted highest -> lowest standard qualities, followed by divider and 3D group
+  const groups = host.querySelectorAll(".ytsma-group");
   assert.deepEqual(
-    standardList.querySelectorAll(".ytsma-row").map((r) => r.getAttribute("data-quality")),
-    ["2160p", "1080p"]
+    groups.map((g) => g.getAttribute("data-quality")),
+    ["2160p", "1080p", "3D"]
   );
+  assert.equal(host.querySelectorAll(".ytsma-3d-divider").length, 1);
+  assert.equal(host.querySelectorAll(".ytsma-group-3d").length, 1);
+
+  // Original native <a> elements are reused directly inside their connected pill groups
+  assert.equal(groups[0].querySelector(".ytsma-quality-link"), harness.native2160A);
+  assert.equal(groups[1].querySelector(".ytsma-quality-link"), harness.native1080A);
+  assert.equal(groups[2].querySelector(".ytsma-quality-link"), harness.native3dA);
+
+  // Labels preserved cleanly even after API re-render
   assert.deepEqual(
-    list3d.querySelectorAll(".ytsma-row").map((r) => r.getAttribute("data-quality")),
-    ["3D"]
+    groups.map((g) => g.querySelector(".ytsma-quality-label").textContent),
+    ["2160p.WEB.x265", "1080p.BluRay", "3D.BluRay"]
   );
 
-  // .torrent download buttons and API seed/peer health rendered
-  assert.equal(panel.querySelectorAll(".ytsma-btn-torrent").length, 3);
-  assert.equal(panel.querySelectorAll(".ytsma-health").length, 3);
+  // Connected 3-icon groups (Magnet, Copy, Append) attached to each quality button
+  assert.equal(host.querySelectorAll(".ytsma-icon-group").length, 3);
+  assert.equal(host.querySelectorAll(".ytsma-btn-magnet").length, 3);
+  assert.equal(host.querySelectorAll(".ytsma-btn-copy").length, 3);
+  assert.equal(host.querySelectorAll(".ytsma-btn-append").length, 3);
+
+  // Inline API seeder health rendered
+  assert.equal(host.querySelectorAll(".ytsma-inline-health").length, 3);
+
+  // Download Subtitles remains untouched inside desktopP
+  assert.equal(harness.subtitlesA.parentNode, harness.desktopP);
+  assert.equal(harness.subtitlesA.classList.contains("ytsma-hidden-native"), false);
 
   // Idempotent on second run
   const second = await harness.injector.init();
@@ -418,12 +464,11 @@ test("disabling enableApiEnrichment skips all API network calls", async () => {
   assert.equal(ok, true);
   assert.equal(harness.getApiCallCount(), 0);
 
-  const panel = harness.movieInfo.querySelector(".ytsma-panel");
-  assert.equal(panel.querySelectorAll(".ytsma-health").length, 0);
-  assert.equal(panel.querySelector(".ytsma-movie-meta").textContent, "");
+  assert.equal(harness.desktopP.querySelectorAll(".ytsma-inline-health").length, 0);
+  assert.equal(harness.movieInfo.querySelector(".ytsma-movie-meta").textContent, "");
 });
 
-test("hideNativeDownloads hides old torrent links & poster button while preserving Download Subtitles", async () => {
+test("hideNativeDownloads hides poster modal button while keeping integrated quality buttons and Subtitles visible", async () => {
   const harness = createHarness({
     pageData: SAMPLE_PAGE_DATA,
     settingsOverrides: {
@@ -435,19 +480,18 @@ test("hideNativeDownloads hides old torrent links & poster button while preservi
   await harness.injector.init();
 
   assert.equal(harness.posterDownloadBtn.classList.contains("ytsma-hidden-native"), true);
-  assert.equal(harness.emNode.classList.contains("ytsma-hidden-native"), true);
-  assert.equal(harness.nativeTorrentA.classList.contains("ytsma-hidden-native"), true);
-  assert.equal(harness.brNode.classList.contains("ytsma-hidden-native"), true);
+  assert.equal(harness.emNode.classList.contains("ytsma-hidden-native"), false);
+  assert.equal(harness.native1080A.classList.contains("ytsma-hidden-native"), false);
   assert.equal(harness.subtitlesA.classList.contains("ytsma-hidden-native"), false);
   assert.equal(harness.desktopP.classList.contains("ytsma-hidden-native"), false);
 });
 
-test("copy and append across different quality rows share one status text above and detect duplicates", async () => {
+test("copy and append across quality pill groups share one status text and detect duplicates", async () => {
   const harness = createHarness({
     pageData: SAMPLE_PAGE_DATA,
     settingsOverrides: { enableApiEnrichment: false }
   });
-  const panel = harness.injector.createMagnetPanel(SAMPLE_PAGE_DATA, {
+  const controller = harness.injector.mountInlineController(harness.document, SAMPLE_PAGE_DATA, {
     showTorrentButton: true,
     showFileSize: true,
     showCodecAudio: true,
@@ -457,25 +501,25 @@ test("copy and append across different quality rows share one status text above 
     showUploadTooltip: false
   });
 
-  const rows = panel.getRows();
-  assert.equal(rows.length, 3);
+  const groups = controller.getGroups();
+  assert.equal(groups.length, 3);
 
   // Copy highest quality (2160p WEB x265)
-  await rows[0].copyButton.dispatchClick();
-  assert.equal(harness.getClipboard(), rows[0].magnetLink);
-  assert.equal(panel.statusText.textContent, "Copied 2160p WEB x265!");
+  await groups[0].copyButton.dispatchClick();
+  assert.equal(harness.getClipboard(), groups[0].magnetLink);
+  assert.equal(controller.statusText.textContent, "Copied 2160p WEB x265!");
 
   // Duplicate check on same quality
-  await rows[0].appendButton.dispatchClick();
-  assert.equal(panel.statusText.textContent, "Duplicate!");
+  await groups[0].appendButton.dispatchClick();
+  assert.equal(controller.statusText.textContent, "Duplicate!");
 
   // Append second quality (1080p BluRay)
-  await rows[1].appendButton.dispatchClick();
-  assert.equal(harness.getClipboard(), `${rows[0].magnetLink}\n${rows[1].magnetLink}`);
-  assert.equal(panel.statusText.textContent, "Appended 1080p BluRay!");
+  await groups[1].appendButton.dispatchClick();
+  assert.equal(harness.getClipboard(), `${groups[0].magnetLink}\n${groups[1].magnetLink}`);
+  assert.equal(controller.statusText.textContent, "Appended 1080p BluRay!");
 });
 
-test("showTorrentButton=false omits .torrent download buttons from rows", async () => {
+test("showTorrentButton=false turns quality links into direct magnet links with Copy and Append icons attached", async () => {
   const harness = createHarness({
     pageData: SAMPLE_PAGE_DATA,
     settingsOverrides: {
@@ -485,6 +529,15 @@ test("showTorrentButton=false omits .torrent download buttons from rows", async 
   });
 
   await harness.injector.init();
-  const panel = harness.movieInfo.querySelector(".ytsma-panel");
-  assert.equal(panel.querySelectorAll(".ytsma-btn-torrent").length, 0);
+  const host = harness.desktopP.querySelector(".ytsma-groups-host");
+  const qualityLinks = host.querySelectorAll(".ytsma-quality-link");
+
+  assert.equal(qualityLinks.length, 3);
+  qualityLinks.forEach((link) => {
+    assert.ok(link.href.startsWith("magnet:?xt=urn:btih:"));
+  });
+
+  // No separate magnet icon button needed; only Copy + Append remain attached
+  assert.equal(host.querySelectorAll(".ytsma-btn-magnet").length, 0);
+  assert.equal(host.querySelectorAll(".ytsma-icon-btn").length, 6);
 });

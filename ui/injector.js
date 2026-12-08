@@ -13,12 +13,11 @@
     throw new Error("YTSMA: Required modules are unavailable before loading ui/injector.js");
   }
 
-  // Inline SVG icons keep the content script self-contained and sharp on HiDPI displays.
+  // Compact inline SVG icons sized to sit crisply inside attached ~24px icon buttons.
   const SVG_ICONS = {
-    magnet: "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m6 15-4-4 6.75-6.77a7.79 7.79 0 0 1 11 11L13 22l-4-4 6.39-6.36a2.14 2.14 0 0 0-3-3L6 15\"/><path d=\"m5 8 4 4\"/><path d=\"m12 15 4 4\"/></svg>",
-    torrent: "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><polyline points=\"7 10 12 15 17 10\"/><line x1=\"12\" y1=\"15\" x2=\"12\" y2=\"3\"/></svg>",
-    copy: "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\"/><rect x=\"8\" y=\"2\" width=\"8\" height=\"4\" rx=\"1\" ry=\"1\"/></svg>",
-    append: "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><line x1=\"12\" y1=\"8\" x2=\"12\" y2=\"16\"/><line x1=\"8\" y1=\"12\" x2=\"16\" y2=\"12\"/></svg>"
+    magnet: "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"13\" height=\"13\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m6 15-4-4 6.75-6.77a7.79 7.79 0 0 1 11 11L13 22l-4-4 6.39-6.36a2.14 2.14 0 0 0-3-3L6 15\"/><path d=\"m5 8 4 4\"/><path d=\"m12 15 4 4\"/></svg>",
+    copy: "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\"/><rect x=\"8\" y=\"2\" width=\"8\" height=\"4\" rx=\"1\" ry=\"1\"/></svg>",
+    append: "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"9.5\"/><line x1=\"12\" y1=\"8\" x2=\"12\" y2=\"16\"/><line x1=\"8\" y1=\"12\" x2=\"16\" y2=\"12\"/></svg>"
   };
 
   function parseSvgElement(svgString) {
@@ -47,6 +46,17 @@
     }
   }
 
+  function detachNode(node) {
+    if (!node) {
+      return;
+    }
+    if (typeof node.remove === "function") {
+      node.remove();
+    } else if (node.parentNode && typeof node.parentNode.removeChild === "function") {
+      node.parentNode.removeChild(node);
+    }
+  }
+
   function formatSeedCount(seeds) {
     if (typeof seeds !== "number") {
       return "";
@@ -67,8 +77,21 @@
     return "ytsma-health-low";
   }
 
-  function buildRowTooltip(torrent, settings) {
-    const lines = [`Magnet Download: ${torrent.displayName || parser.formatShortQualityLabel(torrent)}`];
+  function formatYtsNativeLabel(torrent) {
+    const parts = [torrent.quality || "Torrent"];
+    if (torrent.typeLabel) {
+      parts.push(torrent.typeLabel);
+    }
+    if (torrent.videoCodec && torrent.videoCodec.toLowerCase() === "x265") {
+      parts.push("x265");
+    } else if (torrent.videoCodec && torrent.videoCodec.toLowerCase() === "av1") {
+      parts.push("AV1");
+    }
+    return parts.join(".");
+  }
+
+  function buildTooltip(actionPrefix, torrent, settings) {
+    const lines = [`${actionPrefix}: ${torrent.displayName || parser.formatShortQualityLabel(torrent)}`];
     const specs = [];
 
     if (torrent.size) {
@@ -104,119 +127,128 @@
     return lines.join("\n");
   }
 
-  function createQualityRow(torrent, settings, updateStatus) {
+  function flashButton(button, className = "ytsma-btn-flash") {
+    if (!button || !button.classList) {
+      return;
+    }
+    button.classList.remove("ytsma-btn-flash", "ytsma-btn-flash-warn");
+    button.classList.add(className);
+    setTimeout(() => {
+      button.classList.remove(className);
+    }, 1100);
+  }
+
+  function populateQualityAnchor(anchor, nativeLabel, torrent, magnetLink, settings) {
+    clearChildren(anchor);
+    detachNode(anchor);
+
+    anchor.classList.add("ytsma-quality-link");
+    anchor.classList.remove("ytsma-quality-link-magnet");
+
+    const useTorrentDownload = Boolean(settings.showTorrentButton && torrent.torrentUrl);
+    if (useTorrentDownload) {
+      anchor.href = torrent.torrentUrl;
+      anchor.setAttribute("rel", "nofollow");
+      anchor.title = buildTooltip("Download .torrent", torrent, settings);
+      anchor.setAttribute("aria-label", `Download .torrent ${parser.formatShortQualityLabel(torrent)}`);
+    } else {
+      anchor.href = magnetLink;
+      anchor.classList.add("ytsma-quality-link-magnet");
+      anchor.title = buildTooltip("Magnet Download", torrent, settings);
+      anchor.setAttribute("aria-label", `Magnet Download ${parser.formatShortQualityLabel(torrent)}`);
+    }
+
+    const labelSpan = document.createElement("span");
+    labelSpan.className = "ytsma-quality-label";
+    labelSpan.textContent = nativeLabel;
+    anchor.appendChild(labelSpan);
+
+    const lowerLabel = nativeLabel.toLowerCase();
+
+    if (settings.showCodecAudio) {
+      if (
+        torrent.videoCodec
+        && (torrent.videoCodec.toLowerCase() === "x265" || torrent.videoCodec.toLowerCase() === "av1")
+        && !lowerLabel.includes(torrent.videoCodec.toLowerCase())
+      ) {
+        const codecTag = document.createElement("span");
+        codecTag.className = "ytsma-inline-tag ytsma-inline-codec";
+        codecTag.textContent = torrent.videoCodec;
+        anchor.appendChild(codecTag);
+      }
+
+      if (torrent.isRepack && !lowerLabel.includes("repack")) {
+        const repackTag = document.createElement("span");
+        repackTag.className = "ytsma-inline-tag ytsma-inline-repack";
+        repackTag.textContent = "REPACK";
+        anchor.appendChild(repackTag);
+      }
+    }
+
+    if (settings.showFileSize && torrent.size) {
+      const sizeSpan = document.createElement("span");
+      sizeSpan.className = "ytsma-inline-size";
+      sizeSpan.textContent = torrent.size;
+      anchor.appendChild(sizeSpan);
+    }
+
+    if (settings.enableApiEnrichment && settings.showSeedsPeers && typeof torrent.seeds === "number") {
+      const healthSpan = document.createElement("span");
+      healthSpan.className = `ytsma-inline-health ${getHealthTierClass(torrent.seeds)}`;
+      healthSpan.textContent = formatSeedCount(torrent.seeds);
+      anchor.appendChild(healthSpan);
+    }
+
+    return useTorrentDownload;
+  }
+
+  function createQualityGroup(torrent, settings, updateStatus, nativeEntry = null) {
     const magnetLink = magnet.buildMagnetLink({
       hash: torrent.hash,
       title: torrent.displayName,
       trackers: torrent.trackers
     });
     const shortLabel = parser.formatShortQualityLabel(torrent);
+    const nativeLabel = (nativeEntry && nativeEntry.label) || formatYtsNativeLabel(torrent);
 
-    const row = document.createElement("div");
-    row.className = "ytsma-row";
-    row.setAttribute("data-hash", torrent.hash);
-    row.setAttribute("data-quality", torrent.quality);
+    const group = document.createElement("span");
+    group.className = torrent.is3D ? "ytsma-group ytsma-group-3d" : "ytsma-group";
+    group.setAttribute("data-hash", torrent.hash);
+    group.setAttribute("data-quality", torrent.quality);
 
-    // Primary Magnet Download link
-    const magnetBtn = document.createElement("a");
-    magnetBtn.className = "ytsma-btn ytsma-btn-magnet";
-    magnetBtn.href = magnetLink;
-    magnetBtn.title = buildRowTooltip(torrent, settings);
-    magnetBtn.setAttribute("aria-label", `Magnet Download ${shortLabel}`);
+    // Reuse the existing YTS quality <a> when available, or create a matching compact quality link.
+    const qualityLink = (nativeEntry && nativeEntry.anchor) || document.createElement("a");
+    const hasSeparateTorrentDownload = populateQualityAnchor(
+      qualityLink,
+      nativeLabel,
+      torrent,
+      magnetLink,
+      settings
+    );
+    group.appendChild(qualityLink);
 
-    const iconBadge = document.createElement("span");
-    iconBadge.className = "ytsma-icon";
-    iconBadge.appendChild(parseSvgElement(SVG_ICONS.magnet));
+    // Connected little icon group attached directly to the quality button.
+    const iconGroup = document.createElement("span");
+    iconGroup.className = "ytsma-icon-group";
+    iconGroup.setAttribute("role", "group");
+    iconGroup.setAttribute("aria-label", `Magnet actions for ${shortLabel}`);
 
-    const infoBlock = document.createElement("span");
-    infoBlock.className = "ytsma-row-info";
-
-    const primaryGroup = document.createElement("span");
-    primaryGroup.className = "ytsma-primary-group";
-
-    const qualitySpan = document.createElement("span");
-    qualitySpan.className = "ytsma-quality";
-    qualitySpan.textContent = torrent.quality;
-    primaryGroup.appendChild(qualitySpan);
-
-    if (torrent.typeLabel) {
-      const sourceSpan = document.createElement("span");
-      sourceSpan.className = "ytsma-source";
-      sourceSpan.textContent = torrent.typeLabel;
-      primaryGroup.appendChild(sourceSpan);
+    // Magnet icon button (attached when quality button stays as .torrent download).
+    let magnetBtn = null;
+    if (hasSeparateTorrentDownload) {
+      magnetBtn = document.createElement("a");
+      magnetBtn.className = "ytsma-icon-btn ytsma-btn-magnet";
+      magnetBtn.href = magnetLink;
+      magnetBtn.title = buildTooltip("Magnet Download", torrent, settings);
+      magnetBtn.setAttribute("aria-label", `Magnet Download ${shortLabel}`);
+      magnetBtn.appendChild(parseSvgElement(SVG_ICONS.magnet));
+      iconGroup.appendChild(magnetBtn);
     }
 
-    if (settings.showCodecAudio) {
-      if (torrent.videoCodec) {
-        const codecChip = document.createElement("span");
-        codecChip.className = `ytsma-chip ${torrent.videoCodec.toLowerCase() === "x265" ? "ytsma-chip-x265" : "ytsma-chip-codec"}`;
-        codecChip.textContent = torrent.bitDepth && Number(torrent.bitDepth) >= 10
-          ? `${torrent.videoCodec} ${torrent.bitDepth}bit`
-          : torrent.videoCodec;
-        primaryGroup.appendChild(codecChip);
-      }
-
-      if (torrent.audioChannels) {
-        const audioChip = document.createElement("span");
-        audioChip.className = "ytsma-chip ytsma-chip-audio";
-        audioChip.textContent = torrent.audioChannels;
-        primaryGroup.appendChild(audioChip);
-      }
-
-      if (torrent.isRepack) {
-        const repackChip = document.createElement("span");
-        repackChip.className = "ytsma-chip ytsma-chip-repack";
-        repackChip.textContent = "REPACK";
-        primaryGroup.appendChild(repackChip);
-      }
-    }
-
-    infoBlock.appendChild(primaryGroup);
-
-    const metaGroup = document.createElement("span");
-    metaGroup.className = "ytsma-meta-group";
-
-    if (settings.showFileSize && torrent.size) {
-      const sizeSpan = document.createElement("span");
-      sizeSpan.className = "ytsma-size";
-      sizeSpan.textContent = torrent.size;
-      metaGroup.appendChild(sizeSpan);
-    }
-
-    if (settings.enableApiEnrichment && settings.showSeedsPeers && typeof torrent.seeds === "number") {
-      const healthSpan = document.createElement("span");
-      healthSpan.className = `ytsma-health ${getHealthTierClass(torrent.seeds)}`;
-      const seedLabel = `S:${formatSeedCount(torrent.seeds)}`;
-      const peerLabel = typeof torrent.peers === "number" ? ` P:${torrent.peers}` : "";
-      healthSpan.textContent = `${seedLabel}${peerLabel}`;
-      metaGroup.appendChild(healthSpan);
-    }
-
-    if (metaGroup.children.length > 0) {
-      infoBlock.appendChild(metaGroup);
-    }
-
-    magnetBtn.appendChild(iconBadge);
-    magnetBtn.appendChild(infoBlock);
-    row.appendChild(magnetBtn);
-
-    // Optional .torrent file download button
-    let torrentButton = null;
-    if (settings.showTorrentButton && torrent.torrentUrl) {
-      torrentButton = document.createElement("a");
-      torrentButton.className = "ytsma-btn ytsma-btn-action ytsma-btn-torrent";
-      torrentButton.href = torrent.torrentUrl;
-      torrentButton.setAttribute("rel", "nofollow");
-      torrentButton.title = `Download .torrent File (${shortLabel})`;
-      torrentButton.setAttribute("aria-label", `Download .torrent File ${shortLabel}`);
-      torrentButton.appendChild(parseSvgElement(SVG_ICONS.torrent));
-      row.appendChild(torrentButton);
-    }
-
-    // Copy Magnet action button
+    // Copy Magnet icon button
     const copyButton = document.createElement("button");
     copyButton.type = "button";
-    copyButton.className = "ytsma-btn ytsma-btn-action ytsma-btn-copy";
+    copyButton.className = "ytsma-icon-btn ytsma-btn-copy";
     copyButton.title = `Copy Magnet (${shortLabel})`;
     copyButton.setAttribute("aria-label", `Copy Magnet ${shortLabel}`);
     copyButton.appendChild(parseSvgElement(SVG_ICONS.copy));
@@ -227,15 +259,16 @@
       try {
         await browserApi.clipboard.writeText(magnetLink);
         updateStatus(`Copied ${shortLabel}!`);
+        flashButton(copyButton);
       } catch (_err) {
         updateStatus("Error!", true);
       }
     });
 
-    // Append Magnet action button
+    // Append Magnet icon button
     const appendButton = document.createElement("button");
     appendButton.type = "button";
-    appendButton.className = "ytsma-btn ytsma-btn-action ytsma-btn-append";
+    appendButton.className = "ytsma-icon-btn ytsma-btn-append";
     appendButton.title = `Append Magnet to Clipboard (${shortLabel})`;
     appendButton.setAttribute("aria-label", `Append Magnet ${shortLabel}`);
     appendButton.appendChild(parseSvgElement(SVG_ICONS.append));
@@ -247,62 +280,46 @@
         const current = await browserApi.clipboard.readText().catch(() => "");
         if (current.includes(magnetLink)) {
           updateStatus("Duplicate!");
+          flashButton(appendButton, "ytsma-btn-flash-warn");
           return;
         }
         await browserApi.clipboard.writeText(current ? `${current}\n${magnetLink}` : magnetLink);
         updateStatus(`Appended ${shortLabel}!`);
+        flashButton(appendButton);
       } catch (_err) {
         updateStatus("Error!", true);
       }
     });
 
-    row.appendChild(copyButton);
-    row.appendChild(appendButton);
+    iconGroup.appendChild(copyButton);
+    iconGroup.appendChild(appendButton);
+    group.appendChild(iconGroup);
 
     return {
-      element: row,
+      element: group,
       magnetLink,
-      magnetBtn,
-      torrentButton,
+      qualityLink,
+      magnetBtn: magnetBtn || qualityLink,
+      torrentButton: hasSeparateTorrentDownload ? qualityLink : null,
       copyButton,
       appendButton,
       torrent
     };
   }
 
-  function createMagnetPanel(initialData, settings) {
-    const panel = document.createElement("section");
-    panel.className = "ytsma-panel";
-    panel.setAttribute("aria-label", "YTS Magnet Downloads");
-
-    // Shared top header with movie metadata on the left and ONE status text above all qualities.
-    const header = document.createElement("div");
-    header.className = "ytsma-header";
-
-    const headerLeft = document.createElement("div");
-    headerLeft.className = "ytsma-header-left";
-
-    const heading = document.createElement("span");
-    heading.className = "ytsma-heading";
-    heading.textContent = "Magnet Downloads";
-    headerLeft.appendChild(heading);
+  function createMetaBar() {
+    const bar = document.createElement("div");
+    bar.className = "ytsma-meta-bar";
 
     const movieMetaEl = document.createElement("span");
     movieMetaEl.className = "ytsma-movie-meta";
-    headerLeft.appendChild(movieMetaEl);
 
     const statusText = document.createElement("span");
     statusText.setAttribute("aria-live", "polite");
     statusText.className = "ytsma-status-text";
 
-    header.appendChild(headerLeft);
-    header.appendChild(statusText);
-
-    const body = document.createElement("div");
-    body.className = "ytsma-body";
-
-    panel.appendChild(header);
-    panel.appendChild(body);
+    bar.appendChild(movieMetaEl);
+    bar.appendChild(statusText);
 
     let feedbackTimeout = null;
     let clearTextTimeout = null;
@@ -335,13 +352,7 @@
       }, 2600);
     };
 
-    let renderedRows = [];
-
-    function render(data) {
-      clearChildren(body);
-      renderedRows = [];
-
-      // Populate optional movie-level API metadata in header (runtime, MPA rating).
+    function updateMovieMeta(data, settings) {
       const metaParts = [];
       if (settings.enableApiEnrichment && settings.showMovieMeta && data && data.movieMeta) {
         const formattedRuntime = api.formatRuntime(data.movieMeta.runtime);
@@ -352,147 +363,196 @@
           metaParts.push(data.movieMeta.mpaRating);
         }
       }
+
       movieMetaEl.textContent = metaParts.join(" · ");
       if (metaParts.length > 0) {
         movieMetaEl.classList.add("ytsma-movie-meta-visible");
+        bar.classList.add("ytsma-meta-bar-has-meta");
       } else {
         movieMetaEl.classList.remove("ytsma-movie-meta-visible");
+        bar.classList.remove("ytsma-meta-bar-has-meta");
       }
-
-      const grouped = parser.groupAndSortTorrents((data && data.torrents) || []);
-
-      if (grouped.standard.length > 0) {
-        const standardList = document.createElement("div");
-        standardList.className = "ytsma-list ytsma-list-standard";
-
-        grouped.standard.forEach((torrent) => {
-          const rowUi = createQualityRow(torrent, settings, updateStatus);
-          standardList.appendChild(rowUi.element);
-          renderedRows.push(rowUi);
-        });
-
-        body.appendChild(standardList);
-      }
-
-      // Separate 3D releases into their own clearly labeled sub-section.
-      if (grouped.threeD.length > 0) {
-        const section3d = document.createElement("div");
-        section3d.className = "ytsma-section-3d";
-
-        const subHeader = document.createElement("div");
-        subHeader.className = "ytsma-sub-header";
-
-        const subBadge = document.createElement("span");
-        subBadge.className = "ytsma-sub-badge";
-        subBadge.textContent = "3D";
-
-        const subTitle = document.createElement("span");
-        subTitle.className = "ytsma-sub-title";
-        subTitle.textContent = "3D Releases";
-
-        subHeader.appendChild(subBadge);
-        subHeader.appendChild(subTitle);
-        section3d.appendChild(subHeader);
-
-        const list3d = document.createElement("div");
-        list3d.className = "ytsma-list ytsma-list-3d";
-
-        grouped.threeD.forEach((torrent) => {
-          const rowUi = createQualityRow(torrent, settings, updateStatus);
-          list3d.appendChild(rowUi.element);
-          renderedRows.push(rowUi);
-        });
-
-        section3d.appendChild(list3d);
-        body.appendChild(section3d);
-      }
-
-      return renderedRows;
     }
 
-    render(initialData);
-
     return {
-      element: panel,
-      statusText,
+      element: bar,
       movieMetaEl,
+      statusText,
       updateStatus,
-      render,
-      getRows: () => renderedRows
+      updateMovieMeta
     };
   }
 
-  function hideNativeTorrentBlock(paragraph) {
-    if (!paragraph || !paragraph.querySelector) {
-      return;
-    }
-
-    const torrentLinks = Array.from(paragraph.querySelectorAll("a[href*='/torrent/download/']"));
-    if (torrentLinks.length === 0) {
-      return;
-    }
-
-    const allLinks = Array.from(paragraph.querySelectorAll("a"));
-    const nonTorrentLinks = allLinks.filter((link) => !torrentLinks.includes(link));
-
-    // If the paragraph has no preserved controls (like Download Subtitles), hide the whole block cleanly.
-    if (nonTorrentLinks.length === 0) {
-      paragraph.classList.add("ytsma-hidden-native");
-      return;
-    }
-
-    // Otherwise hide only torrent-specific elements while preserving Download Subtitles.
-    torrentLinks.forEach((link) => link.classList.add("ytsma-hidden-native"));
-
-    const childNodes = Array.from(paragraph.children || []);
-    let reachedPreservedLink = false;
-
-    childNodes.forEach((child) => {
-      if (nonTorrentLinks.includes(child)) {
-        reachedPreservedLink = true;
-        return;
-      }
-
-      const tag = String(child.tagName || "").toUpperCase();
-      if (tag === "EM") {
-        child.classList.add("ytsma-hidden-native");
-      } else if (tag === "SPAN" && !reachedPreservedLink) {
-        child.classList.add("ytsma-hidden-native");
-      } else if (tag === "BR" && !reachedPreservedLink) {
-        child.classList.add("ytsma-hidden-native");
-      }
-    });
-  }
-
-  function hideNativeDownloads(doc) {
-    constants.SELECTORS.nativePosterDownload.forEach((selector) => {
-      doc.querySelectorAll(selector).forEach((node) => {
-        node.classList.add("ytsma-hidden-native");
-      });
-    });
-
+  function findNativeDownloadBlocks(doc) {
     const blocks = [];
     [
       ...constants.SELECTORS.nativeDesktopDownloadBlock,
       ...constants.SELECTORS.nativeMobileDownloadBlock
     ].forEach((selector) => {
       doc.querySelectorAll(selector).forEach((node) => {
-        if (!blocks.includes(node)) {
+        if (blocks.includes(node)) {
+          return;
+        }
+        const links = node.querySelectorAll("a[href*='/torrent/download/']");
+        if (links && links.length > 0) {
           blocks.push(node);
         }
       });
     });
-
-    blocks.forEach((block) => hideNativeTorrentBlock(block));
+    return blocks;
   }
 
-  function findInjectionTarget(doc) {
+  function prepareBlockHost(block) {
+    const nativeLinks = Array.from(block.querySelectorAll("a[href*='/torrent/download/']"));
+    const nativeByHash = new Map();
+
+    nativeLinks.forEach((anchor) => {
+      const href = anchor.getAttribute("href") || anchor.href || "";
+      const hash = parser.extractHashFromTorrentUrl(href);
+      const label = String(anchor.textContent || "").trim();
+      if (hash && !nativeByHash.has(hash)) {
+        nativeByHash.set(hash, {
+          anchor,
+          label,
+          href
+        });
+      }
+    });
+
+    const host = document.createElement("span");
+    host.className = "ytsma-groups-host";
+
+    if (nativeLinks.length > 0 && nativeLinks[0].parentNode === block) {
+      block.insertBefore(host, nativeLinks[0]);
+    } else {
+      block.appendChild(host);
+    }
+
+    // Remove native torrent anchors from their old positions (they are remounted inside groups).
+    nativeLinks.forEach((anchor) => detachNode(anchor));
+    block.classList.add("ytsma-enhanced-block");
+
+    return {
+      block,
+      host,
+      nativeByHash
+    };
+  }
+
+  function createFallbackBlock(doc) {
     const movieInfo = doc.querySelector("#movie-info");
     if (!movieInfo) {
       return null;
     }
 
-    // Prefer inserting directly above YTS's desktop "Available in:" paragraph, or above .bottom-info.
+    const block = document.createElement("p");
+    block.className = "ytsma-fallback-block ytsma-enhanced-block";
+
+    const label = document.createElement("em");
+    label.className = "ytsma-fallback-label";
+    label.textContent = "Available in: ";
+    block.appendChild(label);
+
+    const host = document.createElement("span");
+    host.className = "ytsma-groups-host";
+    block.appendChild(host);
+
+    const bottomInfo = movieInfo.querySelector(".bottom-info");
+    if (bottomInfo && bottomInfo.parentNode === movieInfo) {
+      movieInfo.insertBefore(block, bottomInfo);
+    } else {
+      movieInfo.appendChild(block);
+    }
+
+    return {
+      block,
+      host,
+      nativeByHash: new Map()
+    };
+  }
+
+  function renderBlockGroups(blockState, torrents, settings, updateStatus) {
+    const { host, nativeByHash } = blockState;
+    clearChildren(host);
+
+    const torrentList = Array.isArray(torrents) ? torrents.slice() : [];
+    const knownHashes = new Set(torrentList.map((t) => t.hash));
+
+    // Never drop a native YTS torrent link even if it wasn't present in modal/API results.
+    nativeByHash.forEach((entry, hash) => {
+      if (!knownHashes.has(hash)) {
+        const quality = parser.normalizeQuality(entry.label);
+        const sourceInfo = parser.normalizeSourceType(entry.label);
+        torrentList.push({
+          hash,
+          quality,
+          is3D: quality === "3D",
+          type: sourceInfo.key,
+          typeLabel: sourceInfo.label,
+          videoCodec: parser.normalizeCodec(entry.label),
+          bitDepth: parser.normalizeBitDepth(entry.label),
+          audioChannels: "",
+          isRepack: false,
+          size: "",
+          sizeBytes: 0,
+          seeds: null,
+          peers: null,
+          dateUploaded: "",
+          torrentUrl: entry.href,
+          displayName: entry.label || quality,
+          trackers: constants.DEFAULT_TRACKERS.slice()
+        });
+      }
+    });
+
+    const grouped = parser.groupAndSortTorrents(torrentList);
+    const renderedGroups = [];
+
+    grouped.standard.forEach((torrent) => {
+      const nativeEntry = nativeByHash.get(torrent.hash) || null;
+      const groupUi = createQualityGroup(torrent, settings, updateStatus, nativeEntry);
+      host.appendChild(groupUi.element);
+      renderedGroups.push(groupUi);
+    });
+
+    if (grouped.threeD.length > 0) {
+      if (grouped.standard.length > 0) {
+        const divider = document.createElement("span");
+        divider.className = "ytsma-3d-divider";
+        divider.setAttribute("aria-hidden", "true");
+        host.appendChild(divider);
+      }
+
+      grouped.threeD.forEach((torrent) => {
+        const nativeEntry = nativeByHash.get(torrent.hash) || null;
+        const groupUi = createQualityGroup(torrent, settings, updateStatus, nativeEntry);
+        host.appendChild(groupUi.element);
+        renderedGroups.push(groupUi);
+      });
+    }
+
+    return renderedGroups;
+  }
+
+  function hideNativeDownloads(doc) {
+    // Only hide the redundant poster Download modal button; keep integrated "Available in:" buttons & Subtitles visible.
+    constants.SELECTORS.nativePosterDownload.forEach((selector) => {
+      doc.querySelectorAll(selector).forEach((node) => {
+        node.classList.add("ytsma-hidden-native");
+      });
+    });
+  }
+
+  function findMetaBarTarget(doc, blockStates) {
+    const movieInfo = doc.querySelector("#movie-info");
+    if (!movieInfo) {
+      return null;
+    }
+
+    if (blockStates && blockStates.length > 0 && blockStates[0].block.parentNode === movieInfo) {
+      return { parent: movieInfo, beforeNode: blockStates[0].block };
+    }
+
     const desktopDownloadP = movieInfo.querySelector("p.hidden-xs.hidden-sm");
     if (desktopDownloadP && desktopDownloadP.parentNode === movieInfo) {
       return { parent: movieInfo, beforeNode: desktopDownloadP };
@@ -510,9 +570,57 @@
     return Boolean(document.querySelector("#movie-info"));
   }
 
+  function mountInlineController(doc, initialData, settings) {
+    const nativeBlocks = findNativeDownloadBlocks(doc);
+    let blockStates = nativeBlocks.map((block) => prepareBlockHost(block));
+
+    if (blockStates.length === 0) {
+      const fallback = createFallbackBlock(doc);
+      if (!fallback) {
+        return null;
+      }
+      blockStates = [fallback];
+    }
+
+    const metaBar = createMetaBar();
+    const metaTarget = findMetaBarTarget(doc, blockStates);
+    if (metaTarget) {
+      metaTarget.parent.insertBefore(metaBar.element, metaTarget.beforeNode);
+    }
+
+    let primaryGroups = [];
+
+    function render(data) {
+      metaBar.updateMovieMeta(data, settings);
+      const torrents = (data && data.torrents) || [];
+      primaryGroups = [];
+
+      blockStates.forEach((state, index) => {
+        const rendered = renderBlockGroups(state, torrents, settings, metaBar.updateStatus);
+        if (index === 0) {
+          primaryGroups = rendered;
+        }
+      });
+
+      return primaryGroups;
+    }
+
+    render(initialData);
+
+    return {
+      metaBar,
+      statusText: metaBar.statusText,
+      movieMetaEl: metaBar.movieMetaEl,
+      updateStatus: metaBar.updateStatus,
+      blockStates,
+      render,
+      getGroups: () => primaryGroups
+    };
+  }
+
   async function init() {
     // Guard against running outside movie detail pages or injecting twice.
-    if (!isMovieDetailPage() || document.querySelector(".ytsma-panel")) {
+    if (!isMovieDetailPage() || document.querySelector(".ytsma-groups-host")) {
       return false;
     }
 
@@ -525,17 +633,10 @@
       return false;
     }
 
-    const target = findInjectionTarget(document);
-    if (!target) {
-      return false;
-    }
-
-    let panel = null;
+    let controller = null;
     if (pageData.torrents.length > 0) {
-      panel = createMagnetPanel(pageData, settings);
-      target.parent.insertBefore(panel.element, target.beforeNode);
-
-      if (settings.hideNativeDownloads) {
+      controller = mountInlineController(document, pageData, settings);
+      if (controller && settings.hideNativeDownloads) {
         hideNativeDownloads(document);
       }
     }
@@ -550,12 +651,11 @@
       if (apiMovie) {
         const enriched = api.mergeApiData(pageData, apiMovie, origin);
         if (enriched.torrents.length > 0) {
-          if (panel) {
-            panel.render(enriched);
+          if (controller) {
+            controller.render(enriched);
           } else {
-            panel = createMagnetPanel(enriched, settings);
-            target.parent.insertBefore(panel.element, target.beforeNode);
-            if (settings.hideNativeDownloads) {
+            controller = mountInlineController(document, enriched, settings);
+            if (controller && settings.hideNativeDownloads) {
               hideNativeDownloads(document);
             }
           }
@@ -563,14 +663,15 @@
       }
     }
 
-    return Boolean(panel);
+    return Boolean(controller);
   }
 
   YTSMA.ui.injector = {
-    createQualityRow,
-    createMagnetPanel,
+    formatYtsNativeLabel,
+    createQualityGroup,
+    mountInlineController,
     hideNativeDownloads,
-    findInjectionTarget,
+    findNativeDownloadBlocks,
     init
   };
 })(window);
