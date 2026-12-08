@@ -14,6 +14,7 @@ Inspired by [1337x-Magnet-Assistant](https://github.com/djfdat/1337x-Magnet-Assi
   - **Native `.torrent` Download (or Direct Magnet):** Clicking the quality label preserves native `.torrent` download by default (or switches to direct `magnet:` links when disabled in settings).
   - **Magnet Icon Button:** Direct `magnet:` link using live page trackers (cleanly stripping YTS's `dk=` tracking token) with official YTS fallback trackers.
   - **Copy & Append Icon Buttons:** One-click copy or newline-delimited append with automatic duplicate detection, tactile button flash, and a single shared status indicator (`Copied 2160p WEB x265!`, `Appended 1080p BluRay!`, `Duplicate!`).
+- **IMDb Parents Guide Link:** Automatically places a compact **Parents Guide** button right next to YTS's native IMDb rating button (`https://www.imdb.com/title/<imdb_id>/parentalguide`), working even without API calls.
 - **Hide Poster Download Modal Button (Optional):** Settings toggle to hide YTS's green poster Download button while preserving the integrated quality buttons and **Download Subtitles** button.
 - **Customizable YTS API v2 Enrichment:**
   - Optionally queries `/api/v2/movie_details.json` (with automatic fallback to YTS's official `https://movies-api.accel.li/api/v2/` host) to display compact inline **seeder health**, **codec/REPACK tags**, subtle **movie runtime & MPA rating**, and detailed **hover tooltips** (audio channels, bit depth, upload date, seeds/peers).

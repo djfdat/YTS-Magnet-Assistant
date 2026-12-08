@@ -10,6 +10,7 @@
   }
 
   const TORRENT_HASH_URL_REGEX = /\/torrent\/download\/([a-fA-F0-9]{40}|[a-zA-Z2-7]{32})/i;
+  const IMDB_ID_REGEX = /\b(tt\d{5,})\b/i;
   const FILE_SIZE_REGEX = /\b(\d+(?:\.\d+)?)\s*(B|KB|MB|GB|TB)\b/i;
   const QUALITY_REGEX = /\b(2160p|1440p|1080p|720p|480p|3D)\b/i;
 
@@ -148,6 +149,16 @@
   function extractHashFromTorrentUrl(url) {
     const match = TORRENT_HASH_URL_REGEX.exec(String(url || ""));
     return match ? magnet.normalizeInfoHash(match[1]) : "";
+  }
+
+  function extractImdbId(rawValue) {
+    const match = IMDB_ID_REGEX.exec(String(rawValue || "").trim());
+    return match ? match[1].toLowerCase() : "";
+  }
+
+  function buildImdbParentsGuideUrl(imdbIdOrUrl) {
+    const imdbId = extractImdbId(imdbIdOrUrl);
+    return imdbId ? `https://www.imdb.com/title/${imdbId}/parentalguide` : "";
   }
 
   function buildTorrentDownloadUrl(hash, origin) {
@@ -441,6 +452,8 @@
     normalizeCodec,
     normalizeBitDepth,
     extractHashFromTorrentUrl,
+    extractImdbId,
+    buildImdbParentsGuideUrl,
     buildTorrentDownloadUrl,
     extractMovieId,
     extractMovieTitle,

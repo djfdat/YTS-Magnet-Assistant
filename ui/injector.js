@@ -17,7 +17,8 @@
   const SVG_ICONS = {
     magnet: "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"13\" height=\"13\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m6 15-4-4 6.75-6.77a7.79 7.79 0 0 1 11 11L13 22l-4-4 6.39-6.36a2.14 2.14 0 0 0-3-3L6 15\"/><path d=\"m5 8 4 4\"/><path d=\"m12 15 4 4\"/></svg>",
     copy: "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\"/><rect x=\"8\" y=\"2\" width=\"8\" height=\"4\" rx=\"1\" ry=\"1\"/></svg>",
-    append: "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"9.5\"/><line x1=\"12\" y1=\"8\" x2=\"12\" y2=\"16\"/><line x1=\"8\" y1=\"12\" x2=\"16\" y2=\"12\"/></svg>"
+    append: "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"9.5\"/><line x1=\"12\" y1=\"8\" x2=\"12\" y2=\"16\"/><line x1=\"8\" y1=\"12\" x2=\"16\" y2=\"12\"/></svg>",
+    parentsGuide: "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"11\" height=\"11\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z\"/><line x1=\"12\" y1=\"8\" x2=\"12\" y2=\"12\"/><line x1=\"12\" y1=\"16\" x2=\"12.01\" y2=\"16\"/></svg>"
   };
 
   function parseSvgElement(svgString) {
@@ -543,6 +544,90 @@
     });
   }
 
+  function createParentsGuideLink(imdbId) {
+    const url = parser.buildImdbParentsGuideUrl(imdbId);
+    if (!url) {
+      return null;
+    }
+
+    const link = document.createElement("a");
+    link.className = "ytsma-parents-guide-link";
+    link.href = url;
+    link.setAttribute("target", "_blank");
+    link.setAttribute("rel", "noopener noreferrer");
+    link.title = `IMDb Parents Guide (${imdbId})`;
+    link.setAttribute("aria-label", `Open IMDb Parents Guide for ${imdbId}`);
+
+    link.appendChild(parseSvgElement(SVG_ICONS.parentsGuide));
+
+    const label = document.createElement("span");
+    label.textContent = "Parents Guide";
+    link.appendChild(label);
+
+    return link;
+  }
+
+  function injectParentsGuideLinks(doc, fallbackImdbCode = "") {
+    const selectors = (constants.SELECTORS && constants.SELECTORS.imdbLinks) || [];
+    const seenAnchors = new Set();
+    const injected = [];
+
+    selectors.forEach((selector) => {
+      doc.querySelectorAll(selector).forEach((anchor) => {
+        if (!anchor || seenAnchors.has(anchor)) {
+          return;
+        }
+        seenAnchors.add(anchor);
+
+        if (anchor.classList && anchor.classList.contains("ytsma-parents-guide-link")) {
+          return;
+        }
+
+        const href = anchor.getAttribute("href") || anchor.href || "";
+        if (/\/parentalguide/i.test(href)) {
+          return;
+        }
+
+        const parent = anchor.parentNode;
+        if (!parent) {
+          return;
+        }
+
+        if (typeof parent.querySelector === "function" && parent.querySelector(".ytsma-parents-guide-link")) {
+          return;
+        }
+
+        const imdbId = parser.extractImdbId(href) || parser.extractImdbId(fallbackImdbCode);
+        const guideLink = createParentsGuideLink(imdbId);
+        if (!guideLink) {
+          return;
+        }
+
+        const isRatingRow = parent.classList && parent.classList.contains("rating-row");
+        if (isRatingRow) {
+          parent.appendChild(guideLink);
+        } else {
+          let nextNode = anchor.nextSibling || null;
+          if (!nextNode && Array.isArray(parent.children)) {
+            const idx = parent.children.indexOf(anchor);
+            if (idx !== -1 && idx + 1 < parent.children.length) {
+              nextNode = parent.children[idx + 1];
+            }
+          }
+          if (typeof parent.insertBefore === "function") {
+            parent.insertBefore(guideLink, nextNode);
+          } else {
+            parent.appendChild(guideLink);
+          }
+        }
+
+        injected.push(guideLink);
+      });
+    });
+
+    return injected;
+  }
+
   function findMetaBarTarget(doc, blockStates) {
     const movieInfo = doc.querySelector("#movie-info");
     if (!movieInfo) {
@@ -628,6 +713,9 @@
     const pageData = parser.extractMoviePageData(document, origin);
     const settings = await settingsStore.loadSettings();
 
+    // Add IMDb Parents Guide link right beside YTS's native IMDb button (works offline / zero-API).
+    injectParentsGuideLinks(document);
+
     // If DOM had no torrents and API enrichment is disabled or no movieId exists, bail gracefully.
     if (pageData.torrents.length === 0 && (!settings.enableApiEnrichment || !pageData.movieId)) {
       return false;
@@ -649,6 +737,10 @@
       });
 
       if (apiMovie) {
+        if (apiMovie.imdbCode) {
+          injectParentsGuideLinks(document, apiMovie.imdbCode);
+        }
+
         const enriched = api.mergeApiData(pageData, apiMovie, origin);
         if (enriched.torrents.length > 0) {
           if (controller) {
@@ -671,6 +763,8 @@
     createQualityGroup,
     mountInlineController,
     hideNativeDownloads,
+    createParentsGuideLink,
+    injectParentsGuideLinks,
     findNativeDownloadBlocks,
     init
   };

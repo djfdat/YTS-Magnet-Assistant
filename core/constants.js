@@ -150,6 +150,10 @@
     nativeMobileDownloadBlock: [
       "#movie-info .bottom-info > p.hidden-md.hidden-lg",
       "#movie-info .bottom-info > p"
+    ],
+    imdbLinks: [
+      "#movie-info a[href*='imdb.com/title/']",
+      "#mobile-movie-info a[href*='imdb.com/title/']"
     ]
   };
 

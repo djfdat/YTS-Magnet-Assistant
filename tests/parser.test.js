@@ -196,3 +196,22 @@ test("extractMoviePageData falls back to native torrent download links when moda
   assert.equal(data.torrents[0].typeLabel, "BluRay");
   assert.equal(data.torrents[0].trackers.length, constants.DEFAULT_TRACKERS.length);
 });
+
+test("extractImdbId and buildImdbParentsGuideUrl normalize IMDb URLs and IDs", () => {
+  const { parser } = loadParserModule();
+
+  assert.equal(parser.extractImdbId("https://www.imdb.com/title/tt1630029/"), "tt1630029");
+  assert.equal(parser.extractImdbId("https://m.imdb.com/title/TT0111161/?ref_=nv_sr_1"), "tt0111161");
+  assert.equal(parser.extractImdbId("tt1630029"), "tt1630029");
+  assert.equal(parser.extractImdbId("not-an-imdb-id"), "");
+
+  assert.equal(
+    parser.buildImdbParentsGuideUrl("https://www.imdb.com/title/tt1630029/"),
+    "https://www.imdb.com/title/tt1630029/parentalguide"
+  );
+  assert.equal(
+    parser.buildImdbParentsGuideUrl("TT0111161"),
+    "https://www.imdb.com/title/tt0111161/parentalguide"
+  );
+  assert.equal(parser.buildImdbParentsGuideUrl(""), "");
+});

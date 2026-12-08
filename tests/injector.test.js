@@ -128,6 +128,11 @@ class FakeElement {
     if (sel === ".ytsma-meta-bar") return this.classList.contains("ytsma-meta-bar");
     if (sel === ".ytsma-status-text") return this.classList.contains("ytsma-status-text");
     if (sel === ".ytsma-movie-meta") return this.classList.contains("ytsma-movie-meta");
+    if (sel === ".ytsma-parents-guide-link") return this.classList.contains("ytsma-parents-guide-link");
+    if (sel === "a[href*='imdb.com/title/']") {
+      return this.tagName === "A" && String(this.href || "").includes("imdb.com/title/");
+    }
+    if (sel === ".rating-row") return this.classList.contains("rating-row");
     if (sel === "p.hidden-xs.hidden-sm") {
       return this.tagName === "P" && this.classList.contains("hidden-xs") && this.classList.contains("hidden-sm");
     }
@@ -216,6 +221,18 @@ function createHarness({ settingsOverrides = {}, pageData, apiResponse = null } 
 
   const bottomInfo = new FakeElement("div");
   bottomInfo.className = "bottom-info";
+
+  const imdbRatingRow = new FakeElement("div");
+  imdbRatingRow.className = "rating-row";
+  const imdbAnchor = new FakeElement("a");
+  imdbAnchor.className = "icon";
+  imdbAnchor.href = "https://www.imdb.com/title/tt1630029/";
+  const imdbRatingValue = new FakeElement("span");
+  imdbRatingValue.textContent = "7.5";
+  imdbRatingRow.appendChild(imdbAnchor);
+  imdbRatingRow.appendChild(imdbRatingValue);
+  bottomInfo.appendChild(imdbRatingRow);
+
   movieInfo.appendChild(bottomInfo);
 
   const posterDownloadBtn = new FakeElement("a");
@@ -236,6 +253,9 @@ function createHarness({ settingsOverrides = {}, pageData, apiResponse = null } 
     querySelectorAll(selector) {
       if (selector === "#movie-poster a.torrent-modal-download") return [posterDownloadBtn];
       if (selector === "#movie-info > p.hidden-xs.hidden-sm" || selector === "#movie-info > p") return [desktopP];
+      if (selector === "#movie-info a[href*='imdb.com/title/']") {
+        return movieInfo.querySelectorAll("a[href*='imdb.com/title/']");
+      }
       return [];
     }
   };
@@ -311,6 +331,8 @@ function createHarness({ settingsOverrides = {}, pageData, apiResponse = null } 
     native2160A,
     brNode,
     subtitlesA,
+    imdbRatingRow,
+    imdbAnchor,
     posterDownloadBtn,
     getClipboard: () => clipboardBuffer,
     setClipboard: (v) => { clipboardBuffer = v; },
@@ -540,4 +562,24 @@ test("showTorrentButton=false turns quality links into direct magnet links with 
   // No separate magnet icon button needed; only Copy + Append remain attached
   assert.equal(host.querySelectorAll(".ytsma-btn-magnet").length, 0);
   assert.equal(host.querySelectorAll(".ytsma-icon-btn").length, 6);
+});
+
+test("init injects IMDb Parents Guide link beside the IMDb rating button and stays idempotent", async () => {
+  const harness = createHarness({
+    pageData: SAMPLE_PAGE_DATA,
+    settingsOverrides: { enableApiEnrichment: false }
+  });
+
+  await harness.injector.init();
+
+  const guideLinks = harness.imdbRatingRow.querySelectorAll(".ytsma-parents-guide-link");
+  assert.equal(guideLinks.length, 1);
+  assert.equal(guideLinks[0].href, "https://www.imdb.com/title/tt1630029/parentalguide");
+  assert.equal(guideLinks[0].getAttribute("target"), "_blank");
+  assert.equal(guideLinks[0].getAttribute("rel"), "noopener noreferrer");
+
+  // Calling injectParentsGuideLinks again does not duplicate the link
+  const secondRun = harness.injector.injectParentsGuideLinks(harness.document);
+  assert.equal(secondRun.length, 0);
+  assert.equal(harness.imdbRatingRow.querySelectorAll(".ytsma-parents-guide-link").length, 1);
 });

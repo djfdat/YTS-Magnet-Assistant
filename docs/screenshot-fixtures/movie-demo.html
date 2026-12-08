@@ -99,6 +99,22 @@
       color: #b8bec8;
       font-size: 14px;
     }
+    .rating-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .rating-row a.icon {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 3px;
+      background: #f5c518;
+      color: #121212;
+      font-weight: 800;
+      font-size: 12px;
+      text-decoration: none;
+    }
   </style>
 </head>
 <body>
@@ -179,7 +195,13 @@
       </p>
 
       <div class="bottom-info">
-        <div>IMDb: <strong>7.5/10</strong> · Rotten Tomatoes: <strong>76%</strong></div>
+        <div class="rating-row">
+          <a class="icon" href="https://www.imdb.com/title/tt1630029/" title="IMDb Rating" target="_blank">IMDb</a>
+          <span><strong>7.5</strong>/10 ★</span>
+        </div>
+        <div class="rating-row">
+          <span>Rotten Tomatoes: <strong>76%</strong></span>
+        </div>
       </div>
     </div>
   </div>
